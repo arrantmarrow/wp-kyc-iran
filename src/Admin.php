@@ -168,7 +168,7 @@ final class Admin {
 			wp_die( self::x( 'دسترسی ندارید.', 'Forbidden' ), 403 );
 		}
 		$levels = Settings::levels();
-		echo '<div class="wrap"' . self::dir() . '><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'سطوح', 'Levels' ) . '</h1><p>' . self::x( 'برای هر سطح، مراحلی را که باید <b>تأیید شده</b> باشند انتخاب کنید. کاربر بالاترین سطحی را می‌گیرد که همه‌ی مراحلش تأیید شده باشد. برای حذف یک سطح، نامش را خالی بگذارید.', 'Each level lists the steps a user must have <b>approved</b>. The user gets the highest level whose steps are all approved. Leave the name empty to delete a level.' ) . '</p>';
+		echo '<div class="wrap"' . self::dir() . '><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'سطوح', 'Levels' ) . '</h1><p>' . self::x( 'برای هر سطح، مراحلی را که باید <b>تأیید شده</b> باشند انتخاب کنید. کاربر بالاترین سطحی را می‌گیرد که همه‌ی مراحلش تأیید شده باشد. برای حذف یک سطح، نامش را خالی بگذارید. مرحله‌ای که در هیچ سطحی نباشد به کاربران نشان داده نمی‌شود، پس عکس سلفی و ویدیوی سلفی را جدا یا با هم انتخاب کنید.', 'Each level lists the steps a user must have <b>approved</b>. The user gets the highest level whose steps are all approved. Leave the name empty to delete a level. A step that is in no level is hidden from users, so pick selfie photo and selfie video separately or together.' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'wpkyc_levels' );
 		echo '<input type="hidden" name="action" value="wpkyc_levels"><table class="widefat striped"><thead><tr><th>' . self::x( 'شماره', 'ID' ) . '</th><th>' . self::x( 'نام', 'Name' ) . '</th><th>' . self::x( 'مراحل', 'Steps' ) . '</th></tr></thead><tbody>';
@@ -199,6 +199,16 @@ final class Admin {
 		echo '</select><p class="description">' . self::x( '«فقط بررسی دستی» همه‌ی مراحل را به صف ادمین می‌فرستد. «آزمایشی» فقط برای تست است و هرگز در سایت واقعی استفاده نشود.', 'Manual sends every step to the admin queue. Mock is for testing only - never use it on a live site.' ) . '</p></td></tr>';
 		echo '<tr><th>' . self::x( 'نگهداری مدارک (روز پس از تأیید)', 'Keep documents (days after approval)' ) . '</th><td><input type="number" min="0" name="retention_days" value="' . (int) $s['retention_days'] . '"><p class="description">' . self::x( '۰ یعنی همیشه نگه داشته شود.', '0 = keep forever.' ) . '</p></td></tr>';
 		echo '<tr><th>' . self::x( 'حداکثر ارسال هر کاربر در هر ساعت', 'Max submissions per user per hour' ) . '</th><td><input type="number" min="1" name="attempts_hour" value="' . (int) $s['attempts_hour'] . '"></td></tr>';
+		$ms = (string) $s['mobile_source'];
+		echo '<tr><th>' . self::x( 'شماره موبایل', 'Mobile number' ) . '</th><td><select name="mobile_source">';
+		foreach ( array(
+			'ask'   => self::x( 'از کاربر پرسیده شود', 'Ask the user' ),
+			'login' => self::x( 'نام کاربری حساب (ثبت‌نام با موبایل)', 'Account username (sign-up by phone)' ),
+			'meta'  => self::x( 'یک فیلد از اطلاعات کاربر', 'A user meta field' ),
+		) as $k => $label ) {
+			printf( '<option value="%s"%s>%s</option>', esc_attr( $k ), selected( $ms, $k, false ), esc_html( $label ) );
+		}
+		echo '</select> <input type="text" name="mobile_meta_key" value="' . esc_attr( (string) $s['mobile_meta_key'] ) . '" placeholder="billing_phone" class="regular-text" dir="ltr"><p class="description">' . self::x( 'اگر کاربر با شماره موبایل ثبت‌نام کرده، همان شماره در احراز هویت ثابت می‌شود و دوباره پرسیده نمی‌شود. اگر شماره‌ی حساب معتبر نباشد، از کاربر پرسیده می‌شود.', 'If users sign up with a phone number, that number is used as-is and never asked again. If the account has no valid number, the user is asked.' ) . '</p></td></tr>';
 		echo '<tr><th>' . self::x( 'زبان', 'Language' ) . '</th><td><select name="language"><option value="fa"' . selected( Lang::is_fa(), true, false ) . '>فارسی</option><option value="en"' . selected( Lang::is_fa(), false, false ) . '>English</option></select><p class="description">' . self::x( 'زبان فرم کاربران و صفحه‌های مدیریت.', 'Language of the user form and the admin pages.' ) . '</p></td></tr>';
 		echo '</table><p><button class="button button-primary">' . self::x( 'ذخیره', 'Save' ) . '</button></p></form>';
 		echo '<p>' . self::x( 'پوشه‌ی ذخیره‌ی مدارک', 'Storage folder' ) . ': <code>' . esc_html( Storage::dir() ) . '</code></p></div>';
@@ -285,6 +295,8 @@ final class Admin {
 					'retention_days' => max( 0, (int) ( $_POST['retention_days'] ?? 90 ) ),
 					'attempts_hour'  => max( 1, (int) ( $_POST['attempts_hour'] ?? 5 ) ),
 						'language'       => 'en' === ( $_POST['language'] ?? 'fa' ) ? 'en' : 'fa',
+						'mobile_source'  => in_array( $_POST['mobile_source'] ?? 'ask', array( 'ask', 'login', 'meta' ), true ) ? $_POST['mobile_source'] : 'ask',
+						'mobile_meta_key' => preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) wp_unslash( $_POST['mobile_meta_key'] ?? '' ) ),
 				)
 			)
 		);

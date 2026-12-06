@@ -42,7 +42,10 @@ final class Shortcode {
 		$html .= '<p class="wpkyc-level">' . esc_html( Lang::t( 'ui.level' ) ) . ': <b>' . (int) $st['level'] . '</b></p>';
 
 		foreach ( Steps::all() as $code => $def ) {
-			$s      = $st['steps'][ $code ];
+			$s = $st['steps'][ $code ];
+			if ( empty( $s['active'] ) ) {
+				continue; // no level uses this step
+			}
 			$status = $s['status'];
 			$html  .= '<section class="wpkyc-step wpkyc-' . esc_attr( $status ) . '" data-step="' . esc_attr( $code ) . '">';
 			$html  .= '<h3>' . esc_html( Lang::t( 'step.' . $code ) ) . ' <span class="wpkyc-pill">' . esc_html( Lang::t( 'status.' . $status ) ) . '</span></h3>';
@@ -64,6 +67,11 @@ final class Shortcode {
 			$html .= '<form class="wpkyc-form" enctype="multipart/form-data">';
 			if ( 'data' === $def['type'] ) {
 				foreach ( $def['fields'] as $f => $type ) {
+					if ( 'mobile' === $f && '' !== $st['mobile'] ) {
+						// The number comes from the account: shown, not editable; the server ignores anything sent.
+						$html .= '<p class="wpkyc-fixed">' . esc_html( Lang::t( 'field.mobile_account' ) ) . ': <b dir="ltr">' . esc_html( $st['mobile'] ) . '</b></p>';
+						continue;
+					}
 					$html .= '<label>' . esc_html( Lang::t( 'field.' . $f ) ) . '<input type="' . esc_attr( $type ) . '" name="' . esc_attr( $f ) . '" required autocomplete="off" dir="ltr"></label>';
 				}
 			} else {

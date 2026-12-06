@@ -89,6 +89,12 @@ $san = Steps::sanitize_levels( array(
 check( 'sanitize count', count( $san ) === 2 );
 check( 'sanitize sorted', $san[0]['id'] === 1 && $san[1]['id'] === 2 );
 check( 'sanitize drops unknown step', $san[1]['steps'] === array( 'card' ) );
+$only_video = array( array( 'id' => 1, 'name' => 'V', 'steps' => array( 'mobile_national', 'video' ) ) );
+check( 'active steps', Steps::active( $only_video ) === array( 'mobile_national', 'video' ) );
+check( 'video does not need selfie', ! in_array( 'selfie', Steps::all()['video']['requires'], true ) );
+check( 'inactive requirement ignored', Steps::requires( 'selfie', array( 'selfie' ) ) === array() );
+check( 'active requirement kept', Steps::requires( 'selfie', array( 'selfie', 'id_card_photo' ) ) === array( 'id_card_photo' ) );
+check( 'selfie-only level reachable', Steps::achieved_level( array( array( 'id' => 1, 'name' => 'S', 'steps' => array( 'selfie' ) ) ), array( 'selfie' ) ) === 1 );
 check( 'step deps exist', ! array_diff( array_merge( ...array_column( Steps::all(), 'requires' ) ), array_keys( Steps::all() ) ) );
 
 // Providers

@@ -15,7 +15,7 @@ final class Lang {
 			'step.card'            => array( 'کارت بانکی', 'Bank card' ),
 			'step.id_card_photo'   => array( 'عکس کارت ملی', 'National ID card photo' ),
 			'step.selfie'          => array( 'عکس سلفی', 'Selfie' ),
-			'step.video'           => array( 'ویدیوی احراز هویت', 'Verification video' ),
+			'step.video'           => array( 'ویدیوی سلفی', 'Selfie video' ),
 
 			'status.none'          => array( 'ارسال نشده', 'Not submitted' ),
 			'status.pending'       => array( 'در انتظار', 'Pending' ),
@@ -30,8 +30,9 @@ final class Lang {
 			'field.card_number'    => array( 'شماره کارت بانکی', 'Bank card number' ),
 			'field.id_front'       => array( 'روی کارت ملی', 'ID card front' ),
 			'field.id_back'        => array( 'پشت کارت ملی', 'ID card back' ),
-			'field.selfie'         => array( 'سلفی همراه کارت ملی', 'Selfie holding your ID card' ),
-			'field.video'          => array( 'ویدیوی کوتاه (حداکثر ۲۵ مگابایت)', 'Short video (max 25 MB)' ),
+			'field.selfie'         => array( 'عکس سلفی از چهره', 'Selfie photo of your face' ),
+			'field.video'          => array( 'ویدیوی سلفی کوتاه (حداکثر ۲۵ مگابایت)', 'Short selfie video (max 25 MB)' ),
+			'field.mobile_account' => array( 'شماره موبایل حساب شما', 'Mobile number of your account' ),
 
 			'ui.login_required'    => array( 'برای احراز هویت ابتدا وارد حساب خود شوید.', 'Please log in to verify your identity.' ),
 			'ui.level'             => array( 'سطح فعلی شما', 'Your current level' ),
@@ -52,6 +53,7 @@ final class Lang {
 			'err.rate'             => array( 'تعداد تلاش بیش از حد مجاز است. بعداً دوباره امتحان کنید.', 'Too many attempts. Try again later.' ),
 			'err.file_missing'     => array( 'فایل ارسال نشده است.', 'A file is missing.' ),
 			'err.file_type'        => array( 'نوع یا حجم فایل مجاز نیست.', 'File type or size is not allowed.' ),
+			'err.inactive'        => array( 'این مرحله فعال نیست.', 'This step is not enabled.' ),
 			'err.unknown_step'     => array( 'مرحله‌ی نامعتبر.', 'Unknown step.' ),
 			'err.provider'         => array( 'سرویس احراز هویت در دسترس نیست. درخواست شما برای بررسی ادمین ثبت شد.', 'The verification service is unavailable. Your request was queued for admin review.' ),
 		);

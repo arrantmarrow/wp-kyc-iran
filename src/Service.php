@@ -32,12 +32,13 @@ final class Service {
 	}
 
 	public static function status( int $user_id ): array {
-		$rows  = self::rows( $user_id );
-		$steps = array();
+		$rows   = self::rows( $user_id );
+		$steps  = array();
+		$active = Settings::active_steps();
 		foreach ( Steps::all() as $code => $def ) {
 			$row    = $rows[ $code ] ?? null;
 			$locked = false;
-			foreach ( $def['requires'] as $req ) {
+			foreach ( Steps::requires( $code, $active ) as $req ) {
 				$r = $rows[ $req ] ?? null;
 				if ( ! $r || Steps::REJECTED === $r->status ) {
 					$locked = true;
@@ -47,13 +48,34 @@ final class Service {
 				'status' => $row ? $row->status : 'none',
 				'reason' => $row ? (string) $row->reject_reason : '',
 				'locked' => $locked,
+				'active' => in_array( $code, $active, true ),
 			);
 		}
 		return array(
 			'level'  => self::level( $user_id ),
 			'levels' => Settings::levels(),
+			'mobile' => self::account_mobile( $user_id ),
 			'steps'  => $steps,
 		);
+	}
+
+	/**
+	 * Mobile number already known from the WordPress account (registered with a phone number).
+	 * Returns '' when the account has none, so the form asks for it.
+	 */
+	public static function account_mobile( int $user_id ): string {
+		$src = (string) Settings::get( 'mobile_source' );
+		$u   = get_userdata( $user_id );
+		$raw = '';
+		if ( $u && 'login' === $src ) {
+			$raw = (string) $u->user_login;
+		} elseif ( $u && 'meta' === $src ) {
+			$key = (string) Settings::get( 'mobile_meta_key' );
+			$raw = '' !== $key ? (string) get_user_meta( $user_id, $key, true ) : '';
+		}
+		/** Let other code supply the number: add_filter( 'wpkyc_user_mobile', fn( $m, $uid ) => get_user_meta( $uid, 'billing_phone', true ), 10, 2 ); */
+		$raw = (string) apply_filters( 'wpkyc_user_mobile', $raw, $user_id );
+		return (string) Validators::mobile( $raw );
 	}
 
 	public static function recompute( int $user_id ): int {
@@ -100,7 +122,11 @@ final class Service {
 		if ( isset( $rows[ $step ] ) && Steps::APPROVED === $rows[ $step ]->status ) {
 			return new \WP_Error( 'already', Lang::t( 'err.already' ), array( 'status' => 409 ) );
 		}
-		foreach ( $def['requires'] as $req ) {
+		$active = Settings::active_steps();
+		if ( ! in_array( $step, $active, true ) ) {
+			return new \WP_Error( 'inactive', Lang::t( 'err.inactive' ), array( 'status' => 409 ) );
+		}
+		foreach ( Steps::requires( $step, $active ) as $req ) {
 			if ( empty( $rows[ $req ] ) || Steps::REJECTED === $rows[ $req ]->status ) {
 				return new \WP_Error( 'locked', Lang::t( 'err.locked' ), array( 'status' => 409 ) );
 			}
@@ -117,7 +143,8 @@ final class Service {
 			switch ( $step ) {
 				case 'mobile_national':
 					$nc = Validators::national_code( $input['national_code'] ?? '' );
-					$mo = Validators::mobile( $input['mobile'] ?? '' );
+					// A number already on the account always wins over anything the browser sends.
+$mo = self::account_mobile( $user_id ) ?: Validators::mobile( $input['mobile'] ?? '' );
 					if ( ! $nc ) {
 						return new \WP_Error( 'invalid', Lang::t( 'err.invalid_national' ), array( 'status' => 422 ) );
 					}

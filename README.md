@@ -7,7 +7,9 @@
 > سرویس‌دهنده‌های واقعی (جیبیت، زیبال، فینوتک و …) هنوز اضافه نشده‌اند؛ بخش «نوشتن سرویس‌دهنده» را ببینید.
 
 ## ویژگی‌ها
-- مراحل: موبایل و کد ملی ← نام پدر و تاریخ تولد ← کارت بانکی ← عکس کارت ملی ← سلفی ← ویدیو
+- مراحل: موبایل و کد ملی، نام پدر و تاریخ تولد، کارت بانکی، عکس کارت ملی، **عکس سلفی** و **ویدیوی سلفی** (این دو جدا هستند؛ مدیر هر کدام را بخواهد یا هر دو را در سطح می‌گذارد)
+- مرحله‌ای که در هیچ سطحی نباشد به کاربر نشان داده نمی‌شود
+- اگر کاربر با شماره موبایل ثبت‌نام کرده باشد، همان شماره در احراز هویت ثابت می‌شود و دوباره پرسیده نمی‌شود (*تنظیمات ← شماره موبایل*: نام کاربری حساب یا یک فیلد اطلاعات کاربر؛ یا با فیلتر `wpkyc_user_mobile`)
 - **سطح‌ها** را مدیر تعریف می‌کند (هر سطح یعنی مجموعه‌ای از مراحل تأییدشده)
 - بررسی خودکار از طریق **سرویس‌دهنده**؛ اگر سرویس در دسترس نباشد، درخواست به صف بررسی مدیر می‌رود
 - صفحه‌های مدیریت: فهرست درخواست‌ها، بررسی هر کاربر (تأیید یا رد با ذکر دلیل)، سطوح، ظاهر، تنظیمات و گزارش دسترسی
@@ -80,7 +82,9 @@ Multi-level identity verification plugin for WordPress, built for Iranian sites.
 > Real providers (Jibit, Zibal, Finnotech, …) are not included yet — see "Writing a provider".
 
 ## ویژگی‌ها · Features
-- Steps: mobile + national code · father name + birth date · bank card · ID card photo · selfie · video
+- Steps: mobile + national code · father name + birth date · bank card · ID card photo · selfie photo · selfie video (selfie photo and selfie video are separate; put either or both in a level)
+- Steps not used by any level are hidden
+- If the user signed up with a phone number, that number is used as-is and not asked again (*Settings → Mobile number*, or the `wpkyc_user_mobile` filter)
 - Admin-defined **levels** (each level = a set of steps that must be approved)
 - Automatic check through a **provider**, with automatic fallback to the admin review queue
 - Admin screens: request list, per-user review (approve/reject with reason), levels, settings, access log

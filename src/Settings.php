@@ -10,6 +10,8 @@ final class Settings {
 			'provider'       => 'manual',
 			'retention_days' => 90,
 				'language'       => 'fa',
+				'mobile_source'  => 'ask',
+				'mobile_meta_key' => '',
 			'attempts_hour'  => 5,
 			'keys'           => array(),
 			'ui'             => self::ui_defaults(),
@@ -84,6 +86,10 @@ final class Settings {
 	public static function get( string $key ) {
 		$a = self::all();
 		return $a[ $key ] ?? null;
+	}
+
+	public static function active_steps(): array {
+		return Steps::active( self::levels() );
 	}
 
 	public static function levels(): array {

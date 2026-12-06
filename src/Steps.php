@@ -49,10 +49,31 @@ final class Steps {
 			),
 			'video'           => array(
 				'type'     => 'file',
-				'requires' => array( 'selfie' ),
+				'requires' => array( 'mobile_national' ),
 				'files'    => array( 'video' => 'video' ),
 			),
 		);
+	}
+
+	/**
+	 * Steps used by at least one level. Steps outside every level are hidden from users and cannot be submitted.
+	 */
+	public static function active( array $levels ): array {
+		$out = array();
+		foreach ( $levels as $lv ) {
+			foreach ( (array) ( $lv['steps'] ?? array() ) as $s ) {
+				if ( self::exists( (string) $s ) ) {
+					$out[ $s ] = true;
+				}
+			}
+		}
+		return array_keys( $out );
+	}
+
+	/** Requirements of a step, ignoring steps that no level uses. */
+	public static function requires( string $step, array $active ): array {
+		$def = self::all()[ $step ] ?? null;
+		return $def ? array_values( array_intersect( $def['requires'], $active ) ) : array();
 	}
 
 	public static function exists( string $step ): bool {
