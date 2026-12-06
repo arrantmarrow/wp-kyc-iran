@@ -102,6 +102,10 @@ check( 'gate allows equal level', ! \WPKYC\Gate::blocked( 2, 2 ) );
 check( 'gate allows higher level', ! \WPKYC\Gate::blocked( 3, 2 ) );
 check( 'sms placeholders', \WPKYC\Sms::render( 'a {x} b {y}', array( 'x' => 1, 'y' => 'z' ) ) === 'a 1 b z' );
 check( 'every sms/help text exists', Lang::t( 'sms.otp' ) !== 'sms.otp' && Lang::t( 'gate.msg' ) !== 'gate.msg' && Lang::t( 'help.video' ) !== 'help.video' );
+check( 'token: no spaces in %token', \WPKYC\Sms::clean_token( 'token', 'a b c' ) === "a\u{200C}b\u{200C}c" );
+check( 'token10 keeps 4 spaces', \WPKYC\Sms::clean_token( 'token10', 'a b c d e f g' ) === "a b c d e\u{200C}f\u{200C}g" );
+check( 'token20 keeps 8 spaces', \WPKYC\Sms::clean_token( 'token20', 'a b c d e f g h i j' ) === "a b c d e f g h i\u{200C}j" );
+check( 'token capped at 100 chars', mb_strlen( \WPKYC\Sms::clean_token( 'token', str_repeat( 'x', 150 ) ) ) === 100 );
 check( 'step deps exist', ! array_diff( array_merge( ...array_column( Steps::all(), 'requires' ) ), array_keys( Steps::all() ) ) );
 
 // Providers

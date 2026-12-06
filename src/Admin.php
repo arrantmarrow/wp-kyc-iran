@@ -278,9 +278,17 @@ final class Admin {
 			'admin_level'   => self::x( 'ارتقای سطح کاربر (به ادمین)', 'User reached a level (to admins)' ),
 		);
 		foreach ( $labels as $k => $label ) {
-			printf( '<tr><th><label for="wpkyc-tpl-%1$s">%2$s</label></th><td><textarea id="wpkyc-tpl-%1$s" name="sms_tpl[%1$s]" rows="2" maxlength="300" class="large-text">%3$s</textarea></td></tr>', esc_attr( $k ), esc_html( $label ), esc_textarea( Settings::sms_tpl( $k ) ) );
+			printf( '<tr><th><label for="wpkyc-tpl-%1$s">%2$s</label></th><td><textarea id="wpkyc-tpl-%1$s" name="sms_tpl[%1$s]" rows="2" maxlength="300" class="large-text">%3$s</textarea>', esc_attr( $k ), esc_html( $label ), esc_textarea( Settings::sms_tpl( $k ) ) );
+			$kn = Sms::template( $k );
+			echo '<details style="margin-top:8px"' . ( '' !== $kn['template'] ? ' open' : '' ) . '><summary>' . esc_html( self::x( 'قالب کاوه‌نگار (verify/lookup)', 'Kavenegar template (verify/lookup)' ) ) . '</summary>';
+			echo '<p><input type="text" name="sms_kn[' . esc_attr( $k ) . '][template]" value="' . esc_attr( $kn['template'] ) . '" class="regular-text" dir="ltr" placeholder="' . esc_attr( self::x( 'نام قالب', 'template name' ) ) . '"></p>';
+			$hints = array( 'token' => '%token', 'token2' => '%token2', 'token3' => '%token3', 'token10' => '%token10', 'token20' => '%token20' );
+			foreach ( $hints as $tk => $ph ) {
+				echo '<p style="display:flex;gap:8px;align-items:center;margin:4px 0"><code style="min-width:70px">' . esc_html( $ph ) . '</code><input type="text" name="sms_kn[' . esc_attr( $k ) . '][' . esc_attr( $tk ) . ']" value="' . esc_attr( $kn[ $tk ] ) . '" class="regular-text" dir="rtl" placeholder="' . esc_attr( self::x( 'مثلاً {code} یا {name}', 'e.g. {code} or {name}' ) ) . '"></p>';
+			}
+			echo '</details></td></tr>';
 		}
-		echo '</table><p><button class="button button-primary">' . esc_html( self::x( 'ذخیره', 'Save' ) ) . '</button></p></form>';
+		echo '</table><p class="description">' . esc_html( self::x( 'اگر نام قالب کاوه‌نگار را بنویسید، با سرویس کاوه‌نگار آن پیام با قالب (verify/lookup) و توکن‌های بالا فرستاده می‌شود و متن آزاد بی‌اثر است. %token اجباری است و در %token و %token2 و %token3 فاصله مجاز نیست (به نیم‌فاصله تبدیل می‌شود).', 'If you enter a Kavenegar template name, with the Kavenegar service the message is sent through that template (verify/lookup) with the tokens above, and the free text is ignored. %token is required; %token, %token2 and %token3 may not contain spaces (they become half-spaces).' ) ) . '</p><p><button class="button button-primary">' . esc_html( self::x( 'ذخیره', 'Save' ) ) . '</button></p></form>';
 		if ( 'log' === Settings::get( 'sms_driver' ) ) {
 			echo '<h2>' . esc_html( self::x( 'پیامک‌های ثبت‌شده (آزمایشی)', 'Logged SMS (test)' ) ) . '</h2><table class="widefat striped"><thead><tr><th>' . esc_html( self::x( 'زمان (UTC)', 'Time (UTC)' ) ) . '</th><th>' . esc_html( self::x( 'شماره', 'Number' ) ) . '</th><th>' . esc_html( self::x( 'متن', 'Text' ) ) . '</th></tr></thead><tbody>';
 			foreach ( Sms::recent() as $m ) {
@@ -421,6 +429,16 @@ final class Admin {
 			$tpl[ $k ] = mb_substr( sanitize_textarea_field( (string) ( $in[ $k ] ?? '' ) ), 0, 300 );
 		}
 		$new['sms_tpl'] = $tpl;
+		$kin = isset( $_POST['sms_kn'] ) ? (array) wp_unslash( $_POST['sms_kn'] ) : array();
+		$kn  = array();
+		foreach ( array( 'otp', 'user_level', 'user_rejected', 'admin_new', 'admin_level' ) as $k ) {
+			$row = isset( $kin[ $k ] ) && is_array( $kin[ $k ] ) ? $kin[ $k ] : array();
+			$kn[ $k ] = array( 'template' => preg_replace( '/[^0-9A-Za-z_\-]/', '', (string) ( $row['template'] ?? '' ) ) );
+			foreach ( Sms::TOKENS as $tk ) {
+				$kn[ $k ][ $tk ] = mb_substr( sanitize_text_field( (string) ( $row[ $tk ] ?? '' ) ), 0, 120 );
+			}
+		}
+		$new['sms_kn'] = $kn;
 		update_option( 'wpkyc_settings', array_merge( Settings::all(), $new ) );
 		self::back( 'wpkyc-sms' );
 	}

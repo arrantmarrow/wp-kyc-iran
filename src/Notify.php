@@ -36,27 +36,19 @@ final class Notify {
 	}
 
 	private static function to_admins( string $tpl_key, array $vars ): void {
-		$text = Sms::render( Settings::sms_tpl( $tpl_key ), $vars );
-		if ( '' === trim( $text ) ) {
-			return;
-		}
 		foreach ( Settings::admin_mobiles() as $m ) {
-			Sms::send( $m, $text );
+			Sms::send_msg( $m, $tpl_key, $vars );
 		}
 	}
 
 	private static function to_user( int $user_id, string $tpl_key, array $vars ): void {
-		$text = Sms::render( Settings::sms_tpl( $tpl_key ), $vars );
-		if ( '' === trim( $text ) ) {
-			return;
-		}
 		$mobile = Service::account_mobile( $user_id );
 		if ( '' === $mobile ) {
 			$row    = Service::rows( $user_id )['mobile_national'] ?? null;
 			$mobile = (string) ( Service::data( $row )['mobile'] ?? '' );
 		}
 		if ( '' !== $mobile ) {
-			Sms::send( $mobile, $text );
+			Sms::send_msg( $mobile, $tpl_key, $vars );
 		}
 	}
 

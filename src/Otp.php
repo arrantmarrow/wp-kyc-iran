@@ -47,8 +47,7 @@ final class Otp {
 			return new \WP_Error( 'rate', Lang::t( 'err.rate' ), array( 'status' => 429 ) );
 		}
 		$code = str_pad( (string) random_int( 0, 999999 ), 6, '0', STR_PAD_LEFT );
-		$text = Sms::render( Settings::sms_tpl( 'otp' ), array( 'code' => $code ) );
-		if ( ! Sms::send( $mobile, $text ) ) {
+		if ( ! Sms::send_msg( $mobile, 'otp', array( 'code' => $code ) ) ) {
 			return new \WP_Error( 'otp_fail', Lang::t( 'err.otp_send' ), array( 'status' => 502 ) );
 		}
 		set_transient( 'wpkyc_otp_' . $user_id, array( 'h' => self::hash( $user_id, $mobile, $code ), 't' => 0 ), self::TTL );
