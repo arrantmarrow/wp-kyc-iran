@@ -49,6 +49,10 @@ final class Shortcode {
 			$status = $s['status'];
 			$html  .= '<section class="wpkyc-step wpkyc-' . esc_attr( $status ) . '" data-step="' . esc_attr( $code ) . '">';
 			$html  .= '<h3>' . esc_html( Lang::t( 'step.' . $code ) ) . ' <span class="wpkyc-pill">' . esc_html( Lang::t( 'status.' . $status ) ) . '</span></h3>';
+			$help = Settings::step_help( $code );
+			if ( '' !== $help && 'approved' !== $status ) {
+				$html .= '<p class="wpkyc-help">' . nl2br( esc_html( $help ) ) . '</p>';
+			}
 			if ( 'rejected' === $status && $s['reason'] ) {
 				$html .= '<p class="wpkyc-reason">' . esc_html( Lang::t( 'ui.reason' ) ) . ': ' . esc_html( $s['reason'] ) . '</p>';
 			}

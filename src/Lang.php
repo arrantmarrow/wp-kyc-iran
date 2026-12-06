@@ -14,8 +14,15 @@ final class Lang {
 			'step.profile'         => array( 'نام پدر و تاریخ تولد', 'Father name & birth date' ),
 			'step.card'            => array( 'کارت بانکی', 'Bank card' ),
 			'step.id_card_photo'   => array( 'عکس کارت ملی', 'National ID card photo' ),
-			'step.selfie'          => array( 'عکس سلفی', 'Selfie' ),
-			'step.video'           => array( 'ویدیوی سلفی', 'Selfie video' ),
+			'step.selfie'          => array( 'عکس سلفی همراه با کارت ملی', 'Selfie photo with your ID card' ),
+			'step.video'           => array( 'ویدیوی سلفی همراه با کارت ملی', 'Selfie video with your ID card' ),
+
+			'help.mobile_national' => array( 'کد ملی و شماره موبایل باید متعلق به خودتان باشد.', 'The national code and mobile number must belong to you.' ),
+			'help.profile'         => array( 'نام پدر و تاریخ تولد را مطابق شناسنامه وارد کنید.', 'Enter your father name and birth date as on your birth certificate.' ),
+			'help.card'            => array( 'کارت بانکی باید به نام خودتان باشد.', 'The bank card must be in your own name.' ),
+			'help.id_card_photo'   => array( 'از روی و پشت کارت ملی عکس واضح و بدون انعکاس نور بگیرید.', 'Take clear photos of both sides of your ID card, without glare.' ),
+			'help.selfie'          => array( 'کارت ملی را در کنار صورت خود گرفته و از خودتان عکس بگیرید.', 'Hold your ID card next to your face and take a photo of yourself.' ),
+			'help.video'           => array( 'کارت ملی را در کنار صورت خود گرفته و یک ویدیوی کوتاه از خودتان ضبط کنید.', 'Hold your ID card next to your face and record a short video of yourself.' ),
 
 			'status.none'          => array( 'ارسال نشده', 'Not submitted' ),
 			'status.pending'       => array( 'در انتظار', 'Pending' ),
@@ -30,8 +37,8 @@ final class Lang {
 			'field.card_number'    => array( 'شماره کارت بانکی', 'Bank card number' ),
 			'field.id_front'       => array( 'روی کارت ملی', 'ID card front' ),
 			'field.id_back'        => array( 'پشت کارت ملی', 'ID card back' ),
-			'field.selfie'         => array( 'عکس سلفی از چهره', 'Selfie photo of your face' ),
-			'field.video'          => array( 'ویدیوی سلفی کوتاه (حداکثر ۲۵ مگابایت)', 'Short selfie video (max 25 MB)' ),
+			'field.selfie'         => array( 'عکس سلفی همراه با کارت ملی', 'Selfie photo with your ID card' ),
+			'field.video'          => array( 'ویدیوی سلفی همراه با کارت ملی (حداکثر ۲۵ مگابایت)', 'Selfie video with your ID card (max 25 MB)' ),
 			'field.mobile_account' => array( 'شماره موبایل حساب شما', 'Mobile number of your account' ),
 
 			'ui.login_required'    => array( 'برای احراز هویت ابتدا وارد حساب خود شوید.', 'Please log in to verify your identity.' ),

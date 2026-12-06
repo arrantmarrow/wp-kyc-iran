@@ -88,6 +88,18 @@ final class Settings {
 		return $a[ $key ] ?? null;
 	}
 
+	/**
+	 * Text shown under a step title. Until the admin saves the texts, built-in defaults are used;
+	 * after that an empty box means "no text".
+	 */
+	public static function step_help( string $step ): string {
+		$saved = self::all()['step_help'] ?? null;
+		if ( is_array( $saved ) ) {
+			return (string) ( $saved[ $step ] ?? '' );
+		}
+		return Lang::t( 'help.' . $step );
+	}
+
 	public static function active_steps(): array {
 		return Steps::active( self::levels() );
 	}

@@ -12,6 +12,7 @@ final class Admin {
 		add_action( 'admin_post_wpkyc_review', array( __CLASS__, 'handle_review' ) );
 		add_action( 'admin_post_wpkyc_levels', array( __CLASS__, 'handle_levels' ) );
 		add_action( 'admin_post_wpkyc_settings', array( __CLASS__, 'handle_settings' ) );
+		add_action( 'admin_post_wpkyc_help', array( __CLASS__, 'handle_help' ) );
 		add_action( 'admin_post_wpkyc_ui', array( __CLASS__, 'handle_ui' ) );
 		add_action( 'admin_post_wpkyc_file', array( __CLASS__, 'handle_file' ) );
 		add_action( 'admin_post_wpkyc_erase', array( __CLASS__, 'handle_erase' ) );
@@ -21,6 +22,7 @@ final class Admin {
 		add_menu_page( self::x( 'احراز هویت', 'KYC' ), self::x( 'احراز هویت', 'KYC' ), self::CAP, 'wpkyc', array( __CLASS__, 'page_list' ), 'dashicons-id', 58 );
 		add_submenu_page( 'wpkyc', self::x( 'درخواست‌ها', 'Requests' ), self::x( 'درخواست‌ها', 'Requests' ), self::CAP, 'wpkyc', array( __CLASS__, 'page_list' ) );
 		add_submenu_page( 'wpkyc', self::x( 'سطوح', 'Levels' ), self::x( 'سطوح', 'Levels' ), self::CAP, 'wpkyc-levels', array( __CLASS__, 'page_levels' ) );
+		add_submenu_page( 'wpkyc', self::x( 'متن مراحل', 'Step texts' ), self::x( 'متن مراحل', 'Step texts' ), self::CAP, 'wpkyc-help', array( __CLASS__, 'page_help' ) );
 		add_submenu_page( 'wpkyc', self::x( 'ظاهر', 'Appearance' ), self::x( 'ظاهر', 'Appearance' ), self::CAP, 'wpkyc-ui', array( __CLASS__, 'page_ui' ) );
 		add_submenu_page( 'wpkyc', self::x( 'تنظیمات', 'Settings' ), self::x( 'تنظیمات', 'Settings' ), self::CAP, 'wpkyc-settings', array( __CLASS__, 'page_settings' ) );
 		add_submenu_page( 'wpkyc', self::x( 'گزارش دسترسی', 'Access log' ), self::x( 'گزارش دسترسی', 'Access log' ), self::CAP, 'wpkyc-audit', array( __CLASS__, 'page_audit' ) );
@@ -214,6 +216,25 @@ final class Admin {
 		echo '<p>' . self::x( 'پوشه‌ی ذخیره‌ی مدارک', 'Storage folder' ) . ': <code>' . esc_html( Storage::dir() ) . '</code></p></div>';
 	}
 
+	public static function page_help(): void {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( self::x( 'دسترسی ندارید.', 'Forbidden' ), 403 );
+		}
+		echo '<div class="wrap"' . self::dir() . '><h1>' . esc_html( self::x( 'احراز هویت', 'KYC' ) ) . ' — ' . esc_html( self::x( 'متن مراحل', 'Step texts' ) ) . '</h1><p>' . esc_html( self::x( 'برای هر مرحله توضیحی بنویسید که زیر عنوان آن مرحله به کاربر نشان داده شود. خالی بگذارید تا چیزی نشان داده نشود.', 'Write the instructions shown to the user under each step title. Leave empty to show nothing.' ) ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'wpkyc_help' );
+		echo '<input type="hidden" name="action" value="wpkyc_help"><table class="form-table">';
+		foreach ( Steps::all() as $code => $def ) {
+			printf(
+				'<tr><th><label for="wpkyc-help-%1$s">%2$s</label></th><td><textarea id="wpkyc-help-%1$s" name="step_help[%1$s]" rows="3" maxlength="600" class="large-text">%3$s</textarea></td></tr>',
+				esc_attr( $code ),
+				esc_html( Lang::t( 'step.' . $code ) ),
+				esc_textarea( Settings::step_help( $code ) )
+			);
+		}
+		echo '</table><p><button class="button button-primary">' . esc_html( self::x( 'ذخیره‌ی متن‌ها', 'Save texts' ) ) . '</button></p></form></div>';
+	}
+
 	public static function page_ui(): void {
 		if ( ! current_user_can( self::CAP ) ) {
 			wp_die( self::x( 'دسترسی ندارید.', 'Forbidden' ), 403 );
@@ -301,6 +322,17 @@ final class Admin {
 			)
 		);
 		self::back( 'wpkyc-settings' );
+	}
+
+	public static function handle_help(): void {
+		self::guard( 'wpkyc_help' );
+		$in  = isset( $_POST['step_help'] ) ? (array) wp_unslash( $_POST['step_help'] ) : array();
+		$out = array();
+		foreach ( array_keys( Steps::all() ) as $code ) {
+			$out[ $code ] = mb_substr( sanitize_textarea_field( (string) ( $in[ $code ] ?? '' ) ), 0, 600 );
+		}
+		update_option( 'wpkyc_settings', array_merge( Settings::all(), array( 'step_help' => $out ) ) );
+		self::back( 'wpkyc-help' );
 	}
 
 	public static function handle_ui(): void {
