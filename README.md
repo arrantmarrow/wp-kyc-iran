@@ -28,7 +28,7 @@ Multi-level identity verification plugin for WordPress, built for Iranian sites.
 4. *KYC → Settings*: choose the provider (default: Manual) and the retention period.
 5. *KYC → Levels*: define your levels.
 
-Requirements: PHP 7.4+ with `sodium`, `fileinfo`, `mbstring`; WordPress 6.0+.
+Requirements: PHP 7.4+ with `fileinfo` and `mbstring` (libsodium is recommended; WordPress ships a slower fallback); WordPress 6.0+.
 
 ## امنیت و حریم خصوصی · Security & privacy
 - Documents are **encrypted** (libsodium) and stored under random names; the folder also has a deny rule. Put it outside the web root if you can (`WPKYC_STORAGE_DIR`).

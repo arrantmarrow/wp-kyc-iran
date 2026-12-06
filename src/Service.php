@@ -105,10 +105,6 @@ final class Service {
 				return new \WP_Error( 'locked', Lang::t( 'err.locked' ), array( 'status' => 409 ) );
 			}
 		}
-		if ( self::rate_limited( $user_id ) ) {
-			return new \WP_Error( 'rate', Lang::t( 'err.rate' ), array( 'status' => 429 ) );
-		}
-
 		$store     = array();
 		$hash      = null;
 		$provider_args = array();
@@ -174,9 +170,16 @@ final class Service {
 				}
 				$mimes[ $field ] = $mime;
 			}
+			if ( self::rate_limited( $user_id ) ) {
+				return new \WP_Error( 'rate', Lang::t( 'err.rate' ), array( 'status' => 429 ) );
+			}
 			foreach ( $def['files'] as $field => $kind ) {
 				Storage::save( $user_id, $step, $field, $files[ $field ]['tmp_name'], $mimes[ $field ] );
 			}
+		}
+
+		if ( 'data' === $def['type'] && self::rate_limited( $user_id ) ) {
+			return new \WP_Error( 'rate', Lang::t( 'err.rate' ), array( 'status' => 429 ) );
 		}
 
 		$now = Db::now();
