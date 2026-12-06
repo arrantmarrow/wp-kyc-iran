@@ -23,6 +23,15 @@ final class Rest {
 		);
 		register_rest_route(
 			'wpkyc/v1',
+			'/otp/send',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => 'is_user_logged_in',
+				'callback'            => array( __CLASS__, 'otp_send' ),
+			)
+		);
+		register_rest_route(
+			'wpkyc/v1',
 			'/step/(?P<step>[a-z_]+)',
 			array(
 				'methods'             => 'POST',
@@ -30,6 +39,17 @@ final class Rest {
 				'callback'            => array( __CLASS__, 'submit' ),
 			)
 		);
+	}
+
+	public static function otp_send( \WP_REST_Request $req ) {
+		$uid    = get_current_user_id();
+		// A number already on the account always wins over what the browser sends.
+		$mobile = Service::account_mobile( $uid ) ?: (string) Validators::mobile( (string) $req->get_param( 'mobile' ) );
+		$res    = Otp::send( $uid, $mobile );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		return rest_ensure_response( $res + array( 'message' => Lang::t( 'ui.code_sent' ) ) );
 	}
 
 	public static function submit( \WP_REST_Request $req ) {

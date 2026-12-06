@@ -24,6 +24,26 @@ final class Lang {
 			'help.selfie'          => array( 'کارت ملی را در کنار صورت خود گرفته و از خودتان عکس بگیرید.', 'Hold your ID card next to your face and take a photo of yourself.' ),
 			'help.video'           => array( 'کارت ملی را در کنار صورت خود گرفته و یک ویدیوی کوتاه از خودتان ضبط کنید.', 'Hold your ID card next to your face and record a short video of yourself.' ),
 
+			'sms.otp'              => array( "کد تأیید احراز هویت شما: {code}\nاین کد تا ۵ دقیقه معتبر است.", "Your verification code: {code}\nIt is valid for 5 minutes." ),
+			'sms.user_level'       => array( '{name} عزیز، احراز هویت شما در سطح {level} ({level_name}) تأیید شد.', '{name}, your identity verification reached level {level} ({level_name}).' ),
+			'sms.user_rejected'    => array( '{name} عزیز، مرحله‌ی «{step}» احراز هویت شما رد شد. دلیل: {reason}', '{name}, the step "{step}" of your identity verification was rejected. Reason: {reason}' ),
+			'sms.admin_new'        => array( 'درخواست جدید احراز هویت از {user} ثبت شد و منتظر بررسی است.', 'New identity verification request from {user} is waiting for review.' ),
+			'sms.admin_level'      => array( 'احراز هویت کاربر {user} به سطح {level} رسید.', 'User {user} reached identity level {level}.' ),
+			'gate.msg'             => array( 'برای ادامه‌ی پرداخت، احراز هویت شما باید حداقل در سطح %d باشد.', 'To continue to payment your identity verification must be at least level %d.' ),
+			'err.otp'              => array( 'کد تأیید اشتباه است یا منقضی شده است.', 'The verification code is wrong or has expired.' ),
+			'err.otp_wait'         => array( 'کمی صبر کنید و دوباره کد بگیرید.', 'Please wait a moment before requesting another code.' ),
+			'err.otp_send'         => array( 'ارسال پیامک ناموفق بود. بعداً دوباره امتحان کنید.', 'Sending the SMS failed. Try again later.' ),
+			'ui.send_code'         => array( 'ارسال کد', 'Send code' ),
+			'ui.otp_label'         => array( 'کد تأیید پیامک‌شده', 'Code from the SMS' ),
+			'ui.code_sent'         => array( 'کد به شماره‌ی شما پیامک شد.', 'The code was sent to your mobile.' ),
+			'ui.title'             => array( 'احراز هویت', 'Identity verification' ),
+			'ui.level_n'           => array( 'سطح %d', 'Level %d' ),
+			'ui.steps_done'        => array( '%1$d از %2$d مرحله تکمیل شد', '%1$d of %2$d steps done' ),
+			'ui.all_done'          => array( 'همه‌ی سطح‌ها تکمیل شده است. سپاس از شما!', 'All levels are complete. Thank you!' ),
+			'ui.waiting'           => array( 'مدارک شما دریافت شد و در حال بررسی است. نتیجه به شما اطلاع داده می‌شود.', 'Your documents were received and are being reviewed. You will be notified.' ),
+			'ui.choose_file'       => array( 'برای انتخاب فایل کلیک کنید', 'Click to choose a file' ),
+			'ui.done'              => array( 'تأیید شد', 'Verified' ),
+
 			'status.none'          => array( 'ارسال نشده', 'Not submitted' ),
 			'status.pending'       => array( 'در انتظار', 'Pending' ),
 			'status.needs_review'  => array( 'در انتظار بررسی ادمین', 'Waiting for admin review' ),
@@ -75,6 +95,12 @@ final class Lang {
 		$lang = function_exists( 'get_option' ) ? (string) ( Settings::all()['language'] ?? 'fa' ) : 'fa';
 		$lang = function_exists( 'apply_filters' ) ? apply_filters( 'wpkyc_language', $lang ) : $lang;
 		return 'en' !== $lang;
+	}
+
+	/** Digits in the current language (۱۲۳ in Persian). */
+	public static function num( $value ): string {
+		$s = (string) $value;
+		return self::is_fa() ? strtr( $s, array( '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹' ) ) : $s;
 	}
 
 	public static function t( string $key ): string {

@@ -1,5 +1,6 @@
 <?php
 // Plain-PHP tests for the WordPress-independent parts.  Run:  php tests/run.php
+define( 'ABSPATH', __DIR__ . '/' );
 define( 'WPKYC_KEY', str_repeat( 'ab', 32 ) );
 spl_autoload_register(
 	function ( $c ) {
@@ -95,6 +96,12 @@ check( 'video does not need selfie', ! in_array( 'selfie', Steps::all()['video']
 check( 'inactive requirement ignored', Steps::requires( 'selfie', array( 'selfie' ) ) === array() );
 check( 'active requirement kept', Steps::requires( 'selfie', array( 'selfie', 'id_card_photo' ) ) === array( 'id_card_photo' ) );
 check( 'selfie-only level reachable', Steps::achieved_level( array( array( 'id' => 1, 'name' => 'S', 'steps' => array( 'selfie' ) ) ), array( 'selfie' ) ) === 1 );
+check( 'gate off when min is 0', ! \WPKYC\Gate::blocked( 0, 0 ) );
+check( 'gate blocks lower level', \WPKYC\Gate::blocked( 1, 2 ) );
+check( 'gate allows equal level', ! \WPKYC\Gate::blocked( 2, 2 ) );
+check( 'gate allows higher level', ! \WPKYC\Gate::blocked( 3, 2 ) );
+check( 'sms placeholders', \WPKYC\Sms::render( 'a {x} b {y}', array( 'x' => 1, 'y' => 'z' ) ) === 'a 1 b z' );
+check( 'every sms/help text exists', Lang::t( 'sms.otp' ) !== 'sms.otp' && Lang::t( 'gate.msg' ) !== 'gate.msg' && Lang::t( 'help.video' ) !== 'help.video' );
 check( 'step deps exist', ! array_diff( array_merge( ...array_column( Steps::all(), 'requires' ) ), array_keys( Steps::all() ) ) );
 
 // Providers

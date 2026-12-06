@@ -1,17 +1,116 @@
-.wpkyc{max-width:640px;margin:0 auto;font-family:inherit;color:var(--wpkyc-text,#1a1a1a)}
-.wpkyc-level{font-size:1.1em}
-.wpkyc-step{border:1px solid var(--wpkyc-border,#d8dde3);border-radius:var(--wpkyc-radius,10px);padding:14px 16px;margin:12px 0;background:var(--wpkyc-bg,#fff)}
-.wpkyc-step h3{margin:0 0 8px;font-size:1.05em;display:flex;gap:8px;align-items:center;justify-content:space-between}
-.wpkyc-pill{font-size:.75em;padding:2px 10px;border-radius:999px;background:#eef1f4;color:#444;font-weight:normal}
-.wpkyc-approved .wpkyc-pill{background:#d9f5e3;color:#14683a}
-.wpkyc-rejected .wpkyc-pill{background:#fde1e1;color:#9b1c1c}
-.wpkyc-needs_review .wpkyc-pill{background:#fff1cc;color:#7a5300}
-.wpkyc-form label{display:block;margin:8px 0}
-.wpkyc-form input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid var(--wpkyc-border,#c3cad2);border-radius:calc(var(--wpkyc-radius,10px) * .6);font-family:inherit;background:transparent;color:inherit}
-.wpkyc-form button{margin-top:6px;padding:8px 18px;border:0;border-radius:calc(var(--wpkyc-radius,10px) * .6);background:var(--wpkyc-primary,#1f6feb);color:#fff;font-family:inherit;cursor:pointer}
-.wpkyc-form button:disabled{opacity:.6;cursor:wait}
-.wpkyc-reason{color:#9b1c1c;margin:4px 0}
-.wpkyc-note{color:#666;margin:4px 0}
-.wpkyc-msg{margin:6px 0 0;color:#9b1c1c}
-.wpkyc-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#eef1f4}
-.wpkyc-help{color:inherit;opacity:.75;margin:4px 0 8px;line-height:1.7;font-size:.95em}
+/* WP KYC Iran — front end. Colours, radius, width and font come from KYC > Appearance as CSS variables. */
+.wpkyc{
+  --p:var(--wpkyc-primary,#1f6feb);
+  --bg:var(--wpkyc-bg,#fff);
+  --tx:var(--wpkyc-text,#1a1a1a);
+  --bd:var(--wpkyc-border,#d8dde3);
+  --r:var(--wpkyc-radius,10px);
+  --p-soft:color-mix(in srgb,var(--p) 11%,transparent);
+  --p-ring:color-mix(in srgb,var(--p) 28%,transparent);
+  --muted:color-mix(in srgb,var(--tx) 58%,transparent);
+  --ok:#12805c; --ok-bg:#e3f6ee;
+  --warn:#8a5a00; --warn-bg:#fff3d6;
+  --bad:#b42318; --bad-bg:#fde8e6;
+  margin:0 auto;color:var(--tx);line-height:1.7;font-family:inherit;box-sizing:border-box;
+}
+.wpkyc *,.wpkyc *::before,.wpkyc *::after{box-sizing:border-box}
+.wpkyc svg{flex:none;display:block}
+
+/* card */
+.wpkyc-card{background:var(--bg);border:1px solid var(--bd);border-radius:calc(var(--r) * 1.6);padding:clamp(16px,4vw,32px);box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -12px rgba(16,24,40,.14)}
+.wpkyc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.wpkyc-top h2{margin:0;font-size:1.35em;font-weight:700;color:inherit}
+.wpkyc-chip{display:inline-flex;gap:6px;align-items:center;padding:4px 14px;border-radius:999px;background:var(--p-soft);color:var(--p);font-size:.9em}
+.wpkyc-chip b{font-weight:700}
+
+/* level stepper */
+.wpkyc-stepper{margin:0 0 26px}
+.wpkyc-stepper ol{list-style:none;margin:0;padding:0;display:flex;align-items:flex-start}
+.wpkyc-lv{flex:1;position:relative;text-align:center;margin:0;padding:0}
+.wpkyc-lv::before{content:"";position:absolute;top:19px;inset-inline-start:calc(-50% + 24px);inset-inline-end:calc(50% + 24px);height:2px;background:var(--bd)}
+.wpkyc-lv:first-child::before{display:none}
+.wpkyc-lv.is-done::before,.wpkyc-lv.is-current::before{background:var(--p)}
+.wpkyc-lv button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;font-family:inherit;color:inherit}
+.wpkyc-lv button:disabled{cursor:not-allowed}
+.wpkyc-lv button:focus-visible .wpkyc-lv-dot{outline:3px solid var(--p-ring);outline-offset:2px}
+.wpkyc-lv-dot{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--bg);border:2px solid var(--bd);color:var(--muted);transition:all .2s}
+.wpkyc-lv.is-done .wpkyc-lv-dot{background:var(--p);border-color:var(--p);color:#fff}
+.wpkyc-lv.is-current .wpkyc-lv-dot{border-color:var(--p);color:var(--p);box-shadow:0 0 0 5px var(--p-soft)}
+.wpkyc-lv.is-active .wpkyc-lv-dot{box-shadow:0 0 0 5px var(--p-ring)}
+.wpkyc-lv-name{font-size:.85em;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:4px}
+.wpkyc-lv.is-done .wpkyc-lv-name,.wpkyc-lv.is-current .wpkyc-lv-name{color:var(--tx);font-weight:600}
+
+/* panel + progress */
+.wpkyc-panel[hidden]{display:none}
+.wpkyc-progress{margin-bottom:18px}
+.wpkyc-progress-text{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px;font-size:.92em}
+.wpkyc-progress-text span{color:var(--muted)}
+.wpkyc-bar{height:8px;border-radius:999px;background:var(--p-soft);overflow:hidden}
+.wpkyc-bar i{display:block;height:100%;border-radius:inherit;background:var(--p);transition:width .4s}
+.wpkyc-banner{display:flex;gap:10px;align-items:center;margin:0 0 18px;padding:12px 16px;border-radius:var(--r);background:var(--p-soft);color:var(--tx)}
+.wpkyc-banner.is-ok{background:var(--ok-bg);color:var(--ok)}
+
+/* step cards */
+.wpkyc-step{border:1px solid var(--bd);border-radius:var(--r);margin:0 0 12px;background:var(--bg);transition:border-color .2s,box-shadow .2s;overflow:hidden}
+.wpkyc-step-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:default}
+.wpkyc-step:not(.is-approved):not(.is-locked):not(.is-needs_review) .wpkyc-step-head{cursor:pointer}
+.wpkyc-step-head h3{margin:0;flex:1;font-size:1em;font-weight:600;color:inherit;line-height:1.5}
+.wpkyc-ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--p-soft);color:var(--p);font-weight:700;font-size:.95em}
+.wpkyc-ico svg{width:18px;height:18px}
+.wpkyc-pill{font-size:.78em;padding:2px 11px;border-radius:999px;background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--muted);white-space:nowrap}
+.wpkyc-step.is-approved .wpkyc-ico{background:var(--ok-bg);color:var(--ok)}
+.wpkyc-step.is-approved .wpkyc-pill{background:var(--ok-bg);color:var(--ok)}
+.wpkyc-step.is-needs_review .wpkyc-ico,.wpkyc-step.is-needs_review .wpkyc-pill{background:var(--warn-bg);color:var(--warn)}
+.wpkyc-step.is-rejected{border-color:color-mix(in srgb,var(--bad) 45%,var(--bd))}
+.wpkyc-step.is-rejected .wpkyc-ico,.wpkyc-step.is-rejected .wpkyc-pill{background:var(--bad-bg);color:var(--bad)}
+.wpkyc-step.is-locked{opacity:.62}
+.wpkyc-step.is-locked .wpkyc-ico{background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--muted)}
+.wpkyc-step.is-open{border-color:var(--p);box-shadow:0 0 0 4px var(--p-soft)}
+.wpkyc-step-body{display:none;padding:0 16px 18px}
+.wpkyc-step.is-open .wpkyc-step-body,.wpkyc-step.is-needs_review .wpkyc-step-body,.wpkyc-step.is-locked .wpkyc-step-body{display:block}
+.wpkyc-help{margin:0 0 14px;color:var(--muted);font-size:.95em}
+.wpkyc-note,.wpkyc-wait{margin:0;color:var(--muted);font-size:.92em}
+.wpkyc-wait{padding:10px 14px;border-radius:var(--r);background:var(--warn-bg);color:var(--warn)}
+.wpkyc-reason{margin:0 0 14px;padding:10px 14px;border-radius:var(--r);background:var(--bad-bg);color:var(--bad);font-size:.94em}
+
+/* form */
+.wpkyc-form{display:grid;gap:14px}
+.wpkyc-field{display:grid;gap:6px;margin:0}
+.wpkyc-field>span{font-size:.9em;font-weight:600}
+.wpkyc-form input[type=text],.wpkyc-form input[type=tel]{width:100%;height:46px;padding:0 14px;border:1px solid var(--bd);border-radius:calc(var(--r) * .8);background:var(--bg);color:inherit;font:inherit;transition:border-color .15s,box-shadow .15s}
+.wpkyc-form input[type=text]:focus,.wpkyc-form input[type=tel]:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 4px var(--p-ring)}
+.wpkyc-fixed{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-radius:calc(var(--r) * .8);background:color-mix(in srgb,var(--tx) 5%,transparent);font-size:.95em}
+.wpkyc-fixed span{color:var(--muted)}
+.wpkyc-otp-row{display:flex;gap:10px}
+.wpkyc-otp-row input{flex:1;letter-spacing:.45em;text-align:center;font-size:1.15em;font-weight:700}
+.wpkyc-btn,.wpkyc-btn-ghost{font:inherit;cursor:pointer;border-radius:calc(var(--r) * .8);height:46px;padding:0 22px;font-weight:600;transition:transform .1s,filter .15s,background .15s}
+.wpkyc-btn{border:0;background:var(--p);color:#fff;width:100%}
+.wpkyc-btn:hover{filter:brightness(1.08)}
+.wpkyc-btn:active{transform:translateY(1px)}
+.wpkyc-btn-ghost{border:1px solid var(--p);background:transparent;color:var(--p);white-space:nowrap}
+.wpkyc-btn-ghost:hover:not(:disabled){background:var(--p-soft)}
+.wpkyc-btn:disabled,.wpkyc-btn-ghost:disabled{opacity:.55;cursor:not-allowed}
+.wpkyc-btn:focus-visible,.wpkyc-btn-ghost:focus-visible{outline:3px solid var(--p-ring);outline-offset:2px}
+.wpkyc-msg{margin:0;min-height:1.2em;font-size:.92em;color:var(--bad)}
+.wpkyc-msg.is-ok{color:var(--ok)}
+
+/* file drop zone */
+.wpkyc-drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;padding:16px;text-align:center;border:2px dashed var(--bd);border-radius:var(--r);background:color-mix(in srgb,var(--tx) 3%,transparent);color:var(--muted);cursor:pointer;transition:border-color .15s,background .15s}
+.wpkyc-drop:hover,.wpkyc-drop:focus-within{border-color:var(--p);background:var(--p-soft);color:var(--p)}
+.wpkyc-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.wpkyc-drop-ico{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--p-soft);color:var(--p)}
+.wpkyc-drop-text{font-size:.92em;word-break:break-all}
+.wpkyc-drop.has-file{border-style:solid;border-color:var(--p);color:var(--tx)}
+.wpkyc-drop-prev{max-height:120px;max-width:100%;border-radius:calc(var(--r) * .6);margin-top:4px}
+
+.wpkyc-badge{display:inline-block;padding:2px 12px;border-radius:999px;background:#eef1f4}
+
+@media (max-width:520px){
+  .wpkyc-lv-name{font-size:.75em}
+  .wpkyc-lv::before{inset-inline-start:calc(-50% + 20px);inset-inline-end:calc(50% + 20px)}
+  .wpkyc-otp-row{flex-direction:column}
+  .wpkyc-step-head{padding:12px}
+  .wpkyc-pill{display:none}
+  .wpkyc-step.is-needs_review .wpkyc-pill,.wpkyc-step.is-rejected .wpkyc-pill{display:inline-block}
+}
+@media (prefers-reduced-motion:reduce){.wpkyc *{transition:none!important}}

@@ -12,6 +12,14 @@ final class Settings {
 				'language'       => 'fa',
 				'mobile_source'  => 'ask',
 				'mobile_meta_key' => '',
+				'otp_enabled'     => 1,
+				'otp_skip_account' => 0,
+				'sms_driver'      => 'none',
+				'sms_api_key'     => '',
+				'sms_sender'      => '',
+				'sms_admin_mobiles' => '',
+				'checkout_min_level' => 0,
+				'kyc_page_id'     => 0,
 			'attempts_hour'  => 5,
 			'keys'           => array(),
 			'ui'             => self::ui_defaults(),
@@ -98,6 +106,27 @@ final class Settings {
 			return (string) ( $saved[ $step ] ?? '' );
 		}
 		return Lang::t( 'help.' . $step );
+	}
+
+	/** SMS text. Built-in default until the admin saves the texts; after that an empty box means "do not send". */
+	public static function sms_tpl( string $key ): string {
+		$saved = self::all()['sms_tpl'] ?? null;
+		if ( is_array( $saved ) && array_key_exists( $key, $saved ) ) {
+			return (string) $saved[ $key ];
+		}
+		return Lang::t( 'sms.' . $key );
+	}
+
+	/** @return string[] valid admin mobile numbers */
+	public static function admin_mobiles(): array {
+		$out = array();
+		foreach ( preg_split( '/[\s,،;]+/u', (string) self::get( 'sms_admin_mobiles' ), -1, PREG_SPLIT_NO_EMPTY ) as $m ) {
+			$n = Validators::mobile( $m );
+			if ( $n ) {
+				$out[ $n ] = $n;
+			}
+		}
+		return array_values( $out );
 	}
 
 	public static function active_steps(): array {

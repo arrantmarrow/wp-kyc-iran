@@ -13,6 +13,7 @@ final class Admin {
 		add_action( 'admin_post_wpkyc_levels', array( __CLASS__, 'handle_levels' ) );
 		add_action( 'admin_post_wpkyc_settings', array( __CLASS__, 'handle_settings' ) );
 		add_action( 'admin_post_wpkyc_help', array( __CLASS__, 'handle_help' ) );
+		add_action( 'admin_post_wpkyc_sms', array( __CLASS__, 'handle_sms' ) );
 		add_action( 'admin_post_wpkyc_ui', array( __CLASS__, 'handle_ui' ) );
 		add_action( 'admin_post_wpkyc_file', array( __CLASS__, 'handle_file' ) );
 		add_action( 'admin_post_wpkyc_erase', array( __CLASS__, 'handle_erase' ) );
@@ -25,6 +26,7 @@ final class Admin {
 		add_submenu_page( 'wpkyc', self::x( 'متن مراحل', 'Step texts' ), self::x( 'متن مراحل', 'Step texts' ), self::CAP, 'wpkyc-help', array( __CLASS__, 'page_help' ) );
 		add_submenu_page( 'wpkyc', self::x( 'ظاهر', 'Appearance' ), self::x( 'ظاهر', 'Appearance' ), self::CAP, 'wpkyc-ui', array( __CLASS__, 'page_ui' ) );
 		add_submenu_page( 'wpkyc', self::x( 'تنظیمات', 'Settings' ), self::x( 'تنظیمات', 'Settings' ), self::CAP, 'wpkyc-settings', array( __CLASS__, 'page_settings' ) );
+		add_submenu_page( 'wpkyc', self::x( 'پیامک', 'SMS' ), self::x( 'پیامک', 'SMS' ), self::CAP, 'wpkyc-sms', array( __CLASS__, 'page_sms' ) );
 		add_submenu_page( 'wpkyc', self::x( 'گزارش دسترسی', 'Access log' ), self::x( 'گزارش دسترسی', 'Access log' ), self::CAP, 'wpkyc-audit', array( __CLASS__, 'page_audit' ) );
 	}
 
@@ -215,6 +217,14 @@ final class Admin {
 		echo '</select><p class="description">' . self::x( '«فقط بررسی دستی» همه‌ی مراحل را به صف ادمین می‌فرستد. «آزمایشی» فقط برای تست است و هرگز در سایت واقعی استفاده نشود.', 'Manual sends every step to the admin queue. Mock is for testing only - never use it on a live site.' ) . '</p></td></tr>';
 		echo '<tr><th>' . self::x( 'نگهداری مدارک (روز پس از تأیید)', 'Keep documents (days after approval)' ) . '</th><td><input type="number" min="0" name="retention_days" value="' . (int) $s['retention_days'] . '"><p class="description">' . self::x( '۰ یعنی همیشه نگه داشته شود.', '0 = keep forever.' ) . '</p></td></tr>';
 		echo '<tr><th>' . self::x( 'حداکثر ارسال هر کاربر در هر ساعت', 'Max submissions per user per hour' ) . '</th><td><input type="number" min="1" name="attempts_hour" value="' . (int) $s['attempts_hour'] . '"></td></tr>';
+		echo '<tr><th>' . self::x( 'حداقل سطح برای پرداخت', 'Minimum level for checkout' ) . '</th><td><select name="checkout_min_level"><option value="0">' . esc_html( self::x( 'غیرفعال (بدون شرط)', 'Off (no requirement)' ) ) . '</option>';
+		foreach ( Settings::levels() as $lv ) {
+			printf( '<option value="%d"%s>%s</option>', (int) $lv['id'], selected( (int) $s['checkout_min_level'], (int) $lv['id'], false ), esc_html( sprintf( self::x( 'سطح %1$d — %2$s', 'Level %1$d — %2$s' ), (int) $lv['id'], $lv['name'] ) ) );
+		}
+		echo '</select><p class="description">' . self::x( 'کاربری که به این سطح نرسیده باشد در ووکامرس به صفحه‌ی پرداخت راه نمی‌یابد و به صفحه‌ی احراز هویت فرستاده می‌شود.', 'Users below this level cannot reach WooCommerce payment and are sent to the KYC page.' ) . '</p></td></tr>';
+		echo '<tr><th>' . self::x( 'صفحه‌ی احراز هویت', 'KYC page' ) . '</th><td>';
+		wp_dropdown_pages( array( 'name' => 'kyc_page_id', 'selected' => (int) $s['kyc_page_id'], 'show_option_none' => self::x( '— انتخاب کنید —', '— choose —' ), 'option_none_value' => 0 ) );
+		echo '<p class="description">' . self::x( 'برگه‌ای که شورت‌کد [kyc_form] در آن است.', 'The page that contains the [kyc_form] shortcode.' ) . '</p></td></tr>';
 		$ms = (string) $s['mobile_source'];
 		echo '<tr><th>' . self::x( 'شماره موبایل', 'Mobile number' ) . '</th><td><select name="mobile_source">';
 		foreach ( array(
@@ -228,6 +238,57 @@ final class Admin {
 		echo '<tr><th>' . self::x( 'زبان', 'Language' ) . '</th><td><select name="language"><option value="fa"' . selected( Lang::is_fa(), true, false ) . '>فارسی</option><option value="en"' . selected( Lang::is_fa(), false, false ) . '>English</option></select><p class="description">' . self::x( 'زبان فرم کاربران و صفحه‌های مدیریت.', 'Language of the user form and the admin pages.' ) . '</p></td></tr>';
 		echo '</table><p><button class="button button-primary">' . self::x( 'ذخیره', 'Save' ) . '</button></p></form>';
 		echo '<p>' . self::x( 'پوشه‌ی ذخیره‌ی مدارک', 'Storage folder' ) . ': <code>' . esc_html( Storage::dir() ) . '</code></p></div>';
+	}
+
+	public static function page_sms(): void {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( self::x( 'دسترسی ندارید.', 'Forbidden' ), 403 );
+		}
+		$s = Settings::all();
+		echo '<div class="wrap"' . self::dir() . '><h1>' . esc_html( self::x( 'احراز هویت', 'KYC' ) ) . ' — ' . esc_html( self::x( 'پیامک', 'SMS' ) ) . '</h1>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'wpkyc_sms' );
+		echo '<input type="hidden" name="action" value="wpkyc_sms"><table class="form-table">';
+		echo '<tr><th>' . esc_html( self::x( 'سرویس پیامک', 'SMS service' ) ) . '</th><td><select name="sms_driver">';
+		foreach ( array(
+			'none'      => self::x( 'غیرفعال', 'Off' ),
+			'kavenegar' => self::x( 'کاوه‌نگار', 'Kavenegar' ),
+			'log'       => self::x( 'آزمایشی (فقط ثبت در سایت، ارسال نمی‌شود)', 'Test (logged here only, nothing is sent)' ),
+		) as $k => $label ) {
+			printf( '<option value="%s"%s>%s</option>', esc_attr( $k ), selected( (string) $s['sms_driver'], $k, false ), esc_html( $label ) );
+		}
+		echo '</select><p class="description">' . esc_html( self::x( 'درگاه دیگری دارید؟ با فیلتر wpkyc_sms_send وصلش کنید (README).', 'Another gateway? Connect it with the wpkyc_sms_send filter (README).' ) ) . '</p></td></tr>';
+		$const = defined( 'WPKYC_SMS_KEY' );
+		echo '<tr><th>' . esc_html( self::x( 'کلید API', 'API key' ) ) . '</th><td>';
+		if ( $const ) {
+			echo '<code>WPKYC_SMS_KEY</code> ' . esc_html( self::x( '(از wp-config.php خوانده می‌شود)', '(read from wp-config.php)' ) );
+		} else {
+			echo '<input type="password" name="sms_api_key" value="" autocomplete="new-password" class="regular-text" dir="ltr" placeholder="' . esc_attr( '' !== (string) $s['sms_api_key'] ? self::x( 'ذخیره شده — برای تغییر، مقدار جدید بنویسید', 'Saved — type a new value to change' ) : '' ) . '">';
+		}
+		echo '<p class="description">' . esc_html( self::x( 'بهتر است کلید را در wp-config.php با define( \'WPKYC_SMS_KEY\', \'...\' ) بگذارید.', 'Better: put the key in wp-config.php with define( \'WPKYC_SMS_KEY\', \'...\' ).' ) ) . '</p></td></tr>';
+		echo '<tr><th>' . esc_html( self::x( 'شماره‌ی خط ارسال‌کننده', 'Sender line' ) ) . '</th><td><input type="text" name="sms_sender" value="' . esc_attr( (string) $s['sms_sender'] ) . '" class="regular-text" dir="ltr"></td></tr>';
+		echo '<tr><th>' . esc_html( self::x( 'شماره‌ی موبایل ادمین‌ها', 'Admin mobile numbers' ) ) . '</th><td><input type="text" name="sms_admin_mobiles" value="' . esc_attr( (string) $s['sms_admin_mobiles'] ) . '" class="large-text" dir="ltr" placeholder="09120000000, 09130000000"><p class="description">' . esc_html( self::x( 'با ویرگول جدا کنید. اعلان‌های ادمین به این شماره‌ها می‌رود.', 'Comma separated. Admin notifications go to these numbers.' ) ) . '</p></td></tr>';
+		echo '<tr><th>' . esc_html( self::x( 'کد تأیید موبایل (OTP)', 'Mobile code (OTP)' ) ) . '</th><td><label><input type="checkbox" name="otp_enabled" value="1"' . checked( ! empty( $s['otp_enabled'] ), true, false ) . '> ' . esc_html( self::x( 'برای تأیید موبایل، کد پیامکی لازم باشد', 'Require an SMS code to verify the mobile' ) ) . '</label><br><label><input type="checkbox" name="otp_skip_account" value="1"' . checked( ! empty( $s['otp_skip_account'] ), true, false ) . '> ' . esc_html( self::x( 'اگر شماره از حساب کاربری آمده، کد لازم نباشد', 'No code when the number comes from the account' ) ) . '</label><p class="description">' . esc_html( self::x( 'فقط وقتی کار می‌کند که سرویس پیامک فعال باشد.', 'Works only while an SMS service is on.' ) ) . '</p></td></tr>';
+		echo '</table><h2>' . esc_html( self::x( 'متن پیامک‌ها', 'SMS texts' ) ) . '</h2><p>' . esc_html( self::x( 'جاهای خالی: {code} {name} {user} {level} {level_name} {step} {reason}. متن خالی یعنی آن پیامک فرستاده نشود.', 'Placeholders: {code} {name} {user} {level} {level_name} {step} {reason}. An empty text means that SMS is not sent.' ) ) . '</p><table class="form-table">';
+		$labels = array(
+			'otp'           => self::x( 'کد تأیید (به کاربر)', 'Code (to the user)' ),
+			'user_level'    => self::x( 'ارتقای سطح (به کاربر)', 'Level reached (to the user)' ),
+			'user_rejected' => self::x( 'رد شدن مرحله (به کاربر)', 'Step rejected (to the user)' ),
+			'admin_new'     => self::x( 'درخواست جدید (به ادمین)', 'New request (to admins)' ),
+			'admin_level'   => self::x( 'ارتقای سطح کاربر (به ادمین)', 'User reached a level (to admins)' ),
+		);
+		foreach ( $labels as $k => $label ) {
+			printf( '<tr><th><label for="wpkyc-tpl-%1$s">%2$s</label></th><td><textarea id="wpkyc-tpl-%1$s" name="sms_tpl[%1$s]" rows="2" maxlength="300" class="large-text">%3$s</textarea></td></tr>', esc_attr( $k ), esc_html( $label ), esc_textarea( Settings::sms_tpl( $k ) ) );
+		}
+		echo '</table><p><button class="button button-primary">' . esc_html( self::x( 'ذخیره', 'Save' ) ) . '</button></p></form>';
+		if ( 'log' === Settings::get( 'sms_driver' ) ) {
+			echo '<h2>' . esc_html( self::x( 'پیامک‌های ثبت‌شده (آزمایشی)', 'Logged SMS (test)' ) ) . '</h2><table class="widefat striped"><thead><tr><th>' . esc_html( self::x( 'زمان (UTC)', 'Time (UTC)' ) ) . '</th><th>' . esc_html( self::x( 'شماره', 'Number' ) ) . '</th><th>' . esc_html( self::x( 'متن', 'Text' ) ) . '</th></tr></thead><tbody>';
+			foreach ( Sms::recent() as $m ) {
+				printf( '<tr><td>%s</td><td dir="ltr">%s</td><td>%s</td></tr>', esc_html( $m['time'] ), esc_html( $m['mobile'] ), nl2br( esc_html( $m['text'] ) ) );
+			}
+			echo '</tbody></table>';
+		}
+		echo '</div>';
 	}
 
 	public static function page_help(): void {
@@ -270,7 +331,7 @@ final class Admin {
 		}
 		printf( '</select> <input type="text" name="ui[font_custom]" value="%s" placeholder="Vazirmatn, Tahoma, sans-serif" class="regular-text" dir="ltr"><p class="description">' . self::x( 'برای گزینه‌ی «فونت دلخواه»، فهرست font-family را بنویسید. فونت باید پیش‌تر توسط قالب سایت بارگذاری شده باشد.', 'Custom option: write a font-family list. The font must already be loaded by your theme.' ) . '</p></td></tr>', esc_attr( $u['font_custom'] ) );
 		echo '</table><p><button class="button button-primary">' . self::x( 'ذخیره‌ی ظاهر', 'Save appearance' ) . '</button> <button class="button" name="reset" value="1">' . self::x( 'بازگشت به پیش‌فرض', 'Reset to default' ) . '</button></p></form>';
-		echo '<h2>' . self::x( 'پیش‌نمایش', 'Preview' ) . '</h2><div class="wpkyc" style="' . esc_attr( Settings::ui_style() ) . '"><section class="wpkyc-step wpkyc-needs_review"><h3>' . esc_html( Lang::t( 'step.card' ) ) . ' <span class="wpkyc-pill">' . esc_html( Lang::t( 'status.needs_review' ) ) . '</span></h3><form class="wpkyc-form" onsubmit="return false"><label>' . esc_html( Lang::t( 'field.card_number' ) ) . '<input type="text" dir="ltr"></label><button>' . esc_html( Lang::t( 'ui.submit' ) ) . '</button></form></section></div>';
+		echo '<h2>' . self::x( 'پیش‌نمایش', 'Preview' ) . '</h2>' . Shortcode::preview();
 		wp_enqueue_style( 'wpkyc', WPKYC_URL . 'assets/kyc.css', array(), WPKYC_VERSION );
 		echo '</div>';
 	}
@@ -330,12 +391,38 @@ final class Admin {
 					'retention_days' => max( 0, (int) ( $_POST['retention_days'] ?? 90 ) ),
 					'attempts_hour'  => max( 1, (int) ( $_POST['attempts_hour'] ?? 5 ) ),
 						'language'       => 'en' === ( $_POST['language'] ?? 'fa' ) ? 'en' : 'fa',
+						'checkout_min_level' => max( 0, (int) ( $_POST['checkout_min_level'] ?? 0 ) ),
+						'kyc_page_id'    => max( 0, (int) ( $_POST['kyc_page_id'] ?? 0 ) ),
 						'mobile_source'  => in_array( $_POST['mobile_source'] ?? 'ask', array( 'ask', 'login', 'meta' ), true ) ? $_POST['mobile_source'] : 'ask',
 						'mobile_meta_key' => preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) wp_unslash( $_POST['mobile_meta_key'] ?? '' ) ),
 				)
 			)
 		);
 		self::back( 'wpkyc-settings' );
+	}
+
+	public static function handle_sms(): void {
+		self::guard( 'wpkyc_sms' );
+		$drv = (string) ( $_POST['sms_driver'] ?? 'none' );
+		$new = array(
+			'sms_driver'        => in_array( $drv, array( 'none', 'kavenegar', 'log' ), true ) ? $drv : 'none',
+			'sms_sender'        => preg_replace( '/[^0-9A-Za-z+_\-]/', '', (string) wp_unslash( $_POST['sms_sender'] ?? '' ) ),
+			'sms_admin_mobiles' => sanitize_text_field( wp_unslash( $_POST['sms_admin_mobiles'] ?? '' ) ),
+			'otp_enabled'       => empty( $_POST['otp_enabled'] ) ? 0 : 1,
+			'otp_skip_account'  => empty( $_POST['otp_skip_account'] ) ? 0 : 1,
+		);
+		$key = trim( (string) wp_unslash( $_POST['sms_api_key'] ?? '' ) );
+		if ( '' !== $key ) { // blank keeps the stored key
+			$new['sms_api_key'] = preg_replace( '/[^0-9A-Za-z+\/=_\-]/', '', $key );
+		}
+		$in  = isset( $_POST['sms_tpl'] ) ? (array) wp_unslash( $_POST['sms_tpl'] ) : array();
+		$tpl = array();
+		foreach ( array( 'otp', 'user_level', 'user_rejected', 'admin_new', 'admin_level' ) as $k ) {
+			$tpl[ $k ] = mb_substr( sanitize_textarea_field( (string) ( $in[ $k ] ?? '' ) ), 0, 300 );
+		}
+		$new['sms_tpl'] = $tpl;
+		update_option( 'wpkyc_settings', array_merge( Settings::all(), $new ) );
+		self::back( 'wpkyc-sms' );
 	}
 
 	public static function handle_help(): void {

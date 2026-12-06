@@ -151,7 +151,10 @@ $mo = self::account_mobile( $user_id ) ?: Validators::mobile( $input['mobile'] ?
 					if ( ! $mo ) {
 						return new \WP_Error( 'invalid', Lang::t( 'err.invalid_mobile' ), array( 'status' => 422 ) );
 					}
-					$hash = Crypto::blind_index( $nc );
+					if ( Otp::required( $user_id, $mo ) && ! Otp::verify( $user_id, $mo, (string) ( $input['otp'] ?? '' ) ) ) {
+							return new \WP_Error( 'otp', Lang::t( 'err.otp' ), array( 'status' => 422 ) );
+						}
+						$hash = Crypto::blind_index( $nc );
 					$dup  = $wpdb->get_var(
 						$wpdb->prepare(
 							'SELECT user_id FROM ' . Db::t( 'steps' ) . " WHERE national_hash = %s AND user_id <> %d AND status IN ('approved','needs_review','pending') LIMIT 1",
@@ -229,6 +232,9 @@ $mo = self::account_mobile( $user_id ) ?: Validators::mobile( $input['mobile'] ?
 
 		$result = self::run_provider( $user_id, $step, $def, $provider_args );
 		self::apply_result( $user_id, $step, $result );
+		$now_status = self::status( $user_id )['steps'][ $step ]['status'];
+		/** Fired after a step's status was set. $source: 'auto' (provider / manual queue) or 'admin'. */
+		do_action( 'wpkyc_step_changed', $user_id, $step, $now_status, 'auto' );
 		self::recompute( $user_id );
 
 		$st = self::status( $user_id )['steps'][ $step ];
@@ -323,6 +329,7 @@ $mo = self::account_mobile( $user_id ) ?: Validators::mobile( $input['mobile'] ?
 			array( 'id' => (int) $rows[ $step ]->id )
 		);
 		Audit::log( $approve ? 'approve' : 'reject', $user_id, $step );
+		do_action( 'wpkyc_step_changed', $user_id, $step, $approve ? Steps::APPROVED : Steps::REJECTED, 'admin' );
 		self::recompute( $user_id );
 		return true;
 	}

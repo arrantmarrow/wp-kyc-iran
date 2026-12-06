@@ -11,6 +11,8 @@ final class Plugin {
 		}
 		Rest::init();
 		Shortcode::init();
+		Notify::init();
+		Gate::init();
 		if ( is_admin() ) {
 			Admin::init();
 		}
