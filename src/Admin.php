@@ -35,6 +35,20 @@ final class Admin {
 		check_admin_referer( $nonce_action );
 	}
 
+	/** "card,selfie" -> "کارت بانکی، عکس سلفی…" */
+	private static function step_names( string $csv ): string {
+		$names = array();
+		foreach ( array_filter( explode( ',', $csv ) ) as $code ) {
+			$names[] = Steps::exists( $code ) ? Lang::t( 'step.' . $code ) : $code;
+		}
+		return implode( self::x( '، ', ', ' ), $names );
+	}
+
+	private static function field_name( string $k ): string {
+		$t = Lang::t( 'field.' . $k );
+		return 'field.' . $k === $t ? $k : $t;
+	}
+
 	private static function dir(): string {
 		return Lang::is_fa() ? ' dir="rtl"' : '';
 	}
@@ -100,7 +114,7 @@ final class Admin {
 				'<tr><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td><a class="button" href="%s">' . self::x( 'بررسی', 'Review' ) . '</a></td></tr>',
 				esc_html( $u ? $u->user_login : '#' . $r->user_id ),
 				(int) Service::level( (int) $r->user_id ),
-				esc_html( (string) $r->steps ),
+				esc_html( self::step_names( (string) $r->steps ) ),
 				esc_html( (string) $r->last ),
 				esc_url( add_query_arg( array( 'page' => 'wpkyc', 'user' => (int) $r->user_id ), admin_url( 'admin.php' ) ) )
 			);
@@ -134,7 +148,7 @@ final class Admin {
 				if ( $data ) {
 					echo '<table class="widefat striped" style="max-width:520px">';
 					foreach ( $data as $k => $v ) {
-						echo '<tr><th>' . esc_html( $k ) . '</th><td dir="ltr">' . esc_html( (string) $v ) . '</td></tr>';
+						echo '<tr><th>' . esc_html( self::field_name( (string) $k ) ) . '</th><td dir="ltr">' . esc_html( (string) $v ) . '</td></tr>';
 					}
 					echo '</table>';
 				}
@@ -269,7 +283,7 @@ final class Admin {
 		foreach ( Audit::recent( 200 ) as $a ) {
 			$actor  = get_userdata( (int) $a->actor_id );
 			$target = $a->target_user ? get_userdata( (int) $a->target_user ) : null;
-			printf( '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>', esc_html( $a->created_at ), esc_html( $actor ? $actor->user_login : '#' . $a->actor_id ), esc_html( self::action_label( (string) $a->action ) ), esc_html( $target ? $target->user_login : '' ), esc_html( (string) $a->step ), esc_html( (string) $a->ip ) );
+			printf( '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>', esc_html( $a->created_at ), esc_html( $actor ? $actor->user_login : '#' . $a->actor_id ), esc_html( self::action_label( (string) $a->action ) ), esc_html( $target ? $target->user_login : '' ), esc_html( self::step_names( (string) $a->step ) ), esc_html( (string) $a->ip ) );
 		}
 		echo '</tbody></table></div>';
 	}

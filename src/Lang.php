@@ -39,6 +39,7 @@ final class Lang {
 			'field.id_back'        => array( 'پشت کارت ملی', 'ID card back' ),
 			'field.selfie'         => array( 'عکس سلفی همراه با کارت ملی', 'Selfie photo with your ID card' ),
 			'field.video'          => array( 'ویدیوی سلفی همراه با کارت ملی (حداکثر ۲۵ مگابایت)', 'Selfie video with your ID card (max 25 MB)' ),
+			'field.card_masked'    => array( 'شماره کارت (پوشیده)', 'Card number (masked)' ),
 			'field.mobile_account' => array( 'شماره موبایل حساب شما', 'Mobile number of your account' ),
 
 			'ui.login_required'    => array( 'برای احراز هویت ابتدا وارد حساب خود شوید.', 'Please log in to verify your identity.' ),
