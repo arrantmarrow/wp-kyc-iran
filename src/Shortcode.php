@@ -146,7 +146,14 @@ final class Shortcode {
 		$target   = $target ? $target : $last;
 		$defs     = Steps::all();
 
-		$html  = '<div class="wpkyc" dir="' . ( Lang::is_fa() ? 'rtl' : 'ltr' ) . '" style="' . esc_attr( Settings::ui_style() ) . '">';
+		// WooCommerce sends users here with a message ("level 2 needed for payment"); show it.
+		$notice = '';
+		if ( function_exists( 'wc_print_notices' ) ) {
+			ob_start();
+			wc_print_notices();
+			$notice = (string) ob_get_clean();
+		}
+		$html  = $notice . '<div class="wpkyc" dir="' . ( Lang::is_fa() ? 'rtl' : 'ltr' ) . '" style="' . esc_attr( Settings::ui_style() ) . '">';
 		$html .= '<div class="wpkyc-card"><div class="wpkyc-top"><h2>' . esc_html( Lang::t( 'ui.title' ) ) . '</h2><span class="wpkyc-chip">' . esc_html( Lang::t( 'ui.level' ) ) . ': <b>' . esc_html( Lang::num( $cur ) ) . '</b></span></div>';
 		$html .= self::stepper( $levels, $cur, $target, (bool) $all_done );
 		if ( $all_done ) {
