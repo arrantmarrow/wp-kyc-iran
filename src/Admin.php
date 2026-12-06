@@ -12,6 +12,7 @@ final class Admin {
 		add_action( 'admin_post_wpkyc_review', array( __CLASS__, 'handle_review' ) );
 		add_action( 'admin_post_wpkyc_levels', array( __CLASS__, 'handle_levels' ) );
 		add_action( 'admin_post_wpkyc_settings', array( __CLASS__, 'handle_settings' ) );
+		add_action( 'admin_post_wpkyc_ui', array( __CLASS__, 'handle_ui' ) );
 		add_action( 'admin_post_wpkyc_file', array( __CLASS__, 'handle_file' ) );
 		add_action( 'admin_post_wpkyc_erase', array( __CLASS__, 'handle_erase' ) );
 	}
@@ -20,6 +21,7 @@ final class Admin {
 		add_menu_page( 'KYC', 'KYC', self::CAP, 'wpkyc', array( __CLASS__, 'page_list' ), 'dashicons-id', 58 );
 		add_submenu_page( 'wpkyc', 'Requests', 'Requests', self::CAP, 'wpkyc', array( __CLASS__, 'page_list' ) );
 		add_submenu_page( 'wpkyc', 'Levels', 'Levels', self::CAP, 'wpkyc-levels', array( __CLASS__, 'page_levels' ) );
+		add_submenu_page( 'wpkyc', 'Appearance', 'Appearance', self::CAP, 'wpkyc-ui', array( __CLASS__, 'page_ui' ) );
 		add_submenu_page( 'wpkyc', 'Settings', 'Settings', self::CAP, 'wpkyc-settings', array( __CLASS__, 'page_settings' ) );
 		add_submenu_page( 'wpkyc', 'Access log', 'Access log', self::CAP, 'wpkyc-audit', array( __CLASS__, 'page_audit' ) );
 	}
@@ -172,6 +174,32 @@ final class Admin {
 		echo '<p>Storage folder: <code>' . esc_html( Storage::dir() ) . '</code></p></div>';
 	}
 
+	public static function page_ui(): void {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( 'Forbidden', 403 );
+		}
+		$u = Settings::ui();
+		echo '<div class="wrap"><h1>KYC — Appearance</h1><p>Colors, font and shape of the <code>[kyc_form]</code> shown to users.</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'wpkyc_ui' );
+		echo '<input type="hidden" name="action" value="wpkyc_ui"><table class="form-table">';
+		$colors = array( 'primary' => 'Main color (buttons)', 'bg' => 'Card background', 'text' => 'Text color', 'border' => 'Border color' );
+		foreach ( $colors as $k => $label ) {
+			printf( '<tr><th>%s</th><td><input type="color" name="ui[%s]" value="%s"></td></tr>', esc_html( $label ), esc_attr( $k ), esc_attr( $u[ $k ] ) );
+		}
+		printf( '<tr><th>Corner roundness (px)</th><td><input type="number" min="0" max="30" name="ui[radius]" value="%d"></td></tr>', (int) $u['radius'] );
+		printf( '<tr><th>Form width (px)</th><td><input type="number" min="320" max="1200" name="ui[width]" value="%d"></td></tr>', (int) $u['width'] );
+		echo '<tr><th>Font</th><td><select name="ui[font]">';
+		foreach ( Settings::font_choices() as $id => $label ) {
+			printf( '<option value="%s"%s>%s</option>', esc_attr( $id ), selected( $u['font'], $id, false ), esc_html( $label ) );
+		}
+		printf( '</select> <input type="text" name="ui[font_custom]" value="%s" placeholder="Vazirmatn, Tahoma, sans-serif" class="regular-text" dir="ltr"><p class="description">Custom option: write a font-family list. The font must already be loaded by your theme.</p></td></tr>', esc_attr( $u['font_custom'] ) );
+		echo '</table><p><button class="button button-primary">Save appearance</button> <button class="button" name="reset" value="1">Reset to default</button></p></form>';
+		echo '<h2>Preview</h2><div class="wpkyc" style="' . esc_attr( Settings::ui_style() ) . '"><section class="wpkyc-step wpkyc-needs_review"><h3>' . esc_html( Lang::t( 'step.card' ) ) . ' <span class="wpkyc-pill">' . esc_html( Lang::t( 'status.needs_review' ) ) . '</span></h3><form class="wpkyc-form" onsubmit="return false"><label>' . esc_html( Lang::t( 'field.card_number' ) ) . '<input type="text" dir="ltr"></label><button>' . esc_html( Lang::t( 'ui.submit' ) ) . '</button></form></section></div>';
+		wp_enqueue_style( 'wpkyc', WPKYC_URL . 'assets/kyc.css', array(), WPKYC_VERSION );
+		echo '</div>';
+	}
+
 	public static function page_audit(): void {
 		if ( ! current_user_can( self::CAP ) ) {
 			wp_die( 'Forbidden', 403 );
@@ -230,6 +258,13 @@ final class Admin {
 			)
 		);
 		self::back( 'wpkyc-settings' );
+	}
+
+	public static function handle_ui(): void {
+		self::guard( 'wpkyc_ui' );
+		$in = ! empty( $_POST['reset'] ) ? array() : (array) wp_unslash( $_POST['ui'] ?? array() );
+		update_option( 'wpkyc_settings', array_merge( Settings::all(), array( 'ui' => Settings::sanitize_ui( $in ) ) ) );
+		self::back( 'wpkyc-ui' );
 	}
 
 	public static function handle_file(): void {

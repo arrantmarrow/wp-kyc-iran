@@ -38,7 +38,7 @@ final class Shortcode {
 		);
 
 		$st   = Service::status( get_current_user_id() );
-		$html = '<div class="wpkyc" dir="' . ( Lang::is_fa() ? 'rtl' : 'ltr' ) . '">';
+		$html = '<div class="wpkyc" dir="' . ( Lang::is_fa() ? 'rtl' : 'ltr' ) . '" style="' . esc_attr( Settings::ui_style() ) . '">';
 		$html .= '<p class="wpkyc-level">' . esc_html( Lang::t( 'ui.level' ) ) . ': <b>' . (int) $st['level'] . '</b></p>';
 
 		foreach ( Steps::all() as $code => $def ) {

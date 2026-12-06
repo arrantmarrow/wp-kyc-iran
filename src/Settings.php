@@ -11,6 +11,68 @@ final class Settings {
 			'retention_days' => 90,
 			'attempts_hour'  => 5,
 			'keys'           => array(),
+			'ui'             => self::ui_defaults(),
+		);
+	}
+
+	public static function ui_defaults(): array {
+		return array(
+			'primary'     => '#1f6feb',
+			'bg'          => '#ffffff',
+			'text'        => '#1a1a1a',
+			'border'      => '#d8dde3',
+			'radius'      => 10,
+			'width'       => 640,
+			'font'        => 'inherit',
+			'font_custom' => '',
+		);
+	}
+
+	public static function font_choices(): array {
+		return array(
+			'inherit' => 'Theme font (default)',
+			'system'  => 'System UI (Segoe UI / Tahoma)',
+			'serif'   => 'Serif',
+			'mono'    => 'Monospace',
+			'custom'  => 'Custom CSS font-family',
+		);
+	}
+
+	public static function ui(): array {
+		return array_merge( self::ui_defaults(), (array) ( self::all()['ui'] ?? array() ) );
+	}
+
+	/** Sanitize the UI form input into safe values. */
+	public static function sanitize_ui( array $in ): array {
+		$d   = self::ui_defaults();
+		$out = array();
+		foreach ( array( 'primary', 'bg', 'text', 'border' ) as $k ) {
+			$c         = isset( $in[ $k ] ) ? sanitize_hex_color( (string) $in[ $k ] ) : '';
+			$out[ $k ] = $c ? $c : $d[ $k ];
+		}
+		$out['radius'] = min( 30, max( 0, (int) ( $in['radius'] ?? $d['radius'] ) ) );
+		$out['width']  = min( 1200, max( 320, (int) ( $in['width'] ?? $d['width'] ) ) );
+		$font          = (string) ( $in['font'] ?? 'inherit' );
+		$out['font']   = isset( self::font_choices()[ $font ] ) ? $font : 'inherit';
+		// Allow only characters valid in a font-family list (no ; { } : url etc.)
+		$custom             = preg_replace( '/[^\p{L}\p{N} ,\'"\-]/u', '', (string) ( $in['font_custom'] ?? '' ) );
+		$out['font_custom'] = mb_substr( $custom, 0, 120 );
+		return $out;
+	}
+
+	/** Inline CSS variables for the front-end wrapper. */
+	public static function ui_style(): string {
+		$u     = self::ui();
+		$stack = array(
+			'inherit' => 'inherit',
+			'system'  => "'Segoe UI',Tahoma,Arial,sans-serif",
+			'serif'   => "Georgia,'Times New Roman',serif",
+			'mono'    => "Consolas,'Courier New',monospace",
+		);
+		$font = 'custom' === $u['font'] && $u['font_custom'] ? $u['font_custom'] : ( $stack[ $u['font'] ] ?? 'inherit' );
+		return sprintf(
+			'--wpkyc-primary:%s;--wpkyc-bg:%s;--wpkyc-text:%s;--wpkyc-border:%s;--wpkyc-radius:%dpx;max-width:%dpx;font-family:%s;',
+			$u['primary'], $u['bg'], $u['text'], $u['border'], (int) $u['radius'], (int) $u['width'], $font
 		);
 	}
 
