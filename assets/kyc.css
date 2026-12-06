@@ -1,0 +1,16 @@
+.wpkyc{max-width:640px;margin:0 auto;font-family:inherit}
+.wpkyc-level{font-size:1.1em}
+.wpkyc-step{border:1px solid #d8dde3;border-radius:10px;padding:14px 16px;margin:12px 0;background:#fff}
+.wpkyc-step h3{margin:0 0 8px;font-size:1.05em;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.wpkyc-pill{font-size:.75em;padding:2px 10px;border-radius:999px;background:#eef1f4;color:#444;font-weight:normal}
+.wpkyc-approved .wpkyc-pill{background:#d9f5e3;color:#14683a}
+.wpkyc-rejected .wpkyc-pill{background:#fde1e1;color:#9b1c1c}
+.wpkyc-needs_review .wpkyc-pill{background:#fff1cc;color:#7a5300}
+.wpkyc-form label{display:block;margin:8px 0}
+.wpkyc-form input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid #c3cad2;border-radius:6px}
+.wpkyc-form button{margin-top:6px;padding:8px 18px;border:0;border-radius:6px;background:#1f6feb;color:#fff;cursor:pointer}
+.wpkyc-form button:disabled{opacity:.6;cursor:wait}
+.wpkyc-reason{color:#9b1c1c;margin:4px 0}
+.wpkyc-note{color:#666;margin:4px 0}
+.wpkyc-msg{margin:6px 0 0;color:#9b1c1c}
+.wpkyc-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#eef1f4}
