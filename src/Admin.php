@@ -33,6 +33,10 @@ final class Admin {
 		check_admin_referer( $nonce_action );
 	}
 
+	private static function dir(): string {
+		return Lang::is_fa() ? ' dir="rtl"' : '';
+	}
+
 	private static function x( string $fa, string $en ): string {
 		return Lang::is_fa() ? $fa : $en;
 	}
@@ -83,7 +87,7 @@ final class Admin {
 		$where = 'all' === $filter ? '1=1' : $wpdb->prepare( 'status = %s', $filter );
 		$rows  = $wpdb->get_results( "SELECT user_id, GROUP_CONCAT(step) steps, MAX(updated_at) last FROM $t WHERE $where GROUP BY user_id ORDER BY last DESC LIMIT 200" );
 
-		echo '<div class="wrap"><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'درخواست‌ها', 'Requests' ) . '</h1><p>';
+		echo '<div class="wrap"' . self::dir() . '><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'درخواست‌ها', 'Requests' ) . '</h1><p>';
 		foreach ( $allowed as $f ) {
 			printf( '<a class="button%s" href="%s">%s</a> ', $f === $filter ? ' button-primary' : '', esc_url( add_query_arg( array( 'page' => 'wpkyc', 'status' => $f ), admin_url( 'admin.php' ) ) ), esc_html( self::filter_label( $f ) ) );
 		}
@@ -114,7 +118,7 @@ final class Admin {
 		$rows  = Service::rows( $uid );
 		$files = Storage::for_user( $uid );
 
-		echo '<div class="wrap"><h1>' . esc_html( self::x( 'احراز هویت', 'KYC' ) ) . ' — ' . esc_html( $u->user_login ) . ' (' . self::x( 'سطح', 'level' ) . ' ' . (int) Service::level( $uid ) . ')</h1>';
+		echo '<div class="wrap"' . self::dir() . '><h1>' . esc_html( self::x( 'احراز هویت', 'KYC' ) ) . ' — ' . esc_html( $u->user_login ) . ' (' . self::x( 'سطح', 'level' ) . ' ' . (int) Service::level( $uid ) . ')</h1>';
 		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=wpkyc' ) ) . '">' . self::x( 'بازگشت', 'Back' ) . '</a></p>';
 
 		foreach ( Steps::all() as $code => $def ) {
@@ -164,7 +168,7 @@ final class Admin {
 			wp_die( self::x( 'دسترسی ندارید.', 'Forbidden' ), 403 );
 		}
 		$levels = Settings::levels();
-		echo '<div class="wrap"><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'سطوح', 'Levels' ) . '</h1><p>' . self::x( 'برای هر سطح، مراحلی را که باید <b>تأیید شده</b> باشند انتخاب کنید. کاربر بالاترین سطحی را می‌گیرد که همه‌ی مراحلش تأیید شده باشد. برای حذف یک سطح، نامش را خالی بگذارید.', 'Each level lists the steps a user must have <b>approved</b>. The user gets the highest level whose steps are all approved. Leave the name empty to delete a level.' ) . '</p>';
+		echo '<div class="wrap"' . self::dir() . '><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'سطوح', 'Levels' ) . '</h1><p>' . self::x( 'برای هر سطح، مراحلی را که باید <b>تأیید شده</b> باشند انتخاب کنید. کاربر بالاترین سطحی را می‌گیرد که همه‌ی مراحلش تأیید شده باشد. برای حذف یک سطح، نامش را خالی بگذارید.', 'Each level lists the steps a user must have <b>approved</b>. The user gets the highest level whose steps are all approved. Leave the name empty to delete a level.' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'wpkyc_levels' );
 		echo '<input type="hidden" name="action" value="wpkyc_levels"><table class="widefat striped"><thead><tr><th>' . self::x( 'شماره', 'ID' ) . '</th><th>' . self::x( 'نام', 'Name' ) . '</th><th>' . self::x( 'مراحل', 'Steps' ) . '</th></tr></thead><tbody>';
@@ -185,7 +189,7 @@ final class Admin {
 			wp_die( self::x( 'دسترسی ندارید.', 'Forbidden' ), 403 );
 		}
 		$s = Settings::all();
-		echo '<div class="wrap"><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'تنظیمات', 'Settings' ) . '</h1><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		echo '<div class="wrap"' . self::dir() . '><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'تنظیمات', 'Settings' ) . '</h1><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'wpkyc_settings' );
 		echo '<input type="hidden" name="action" value="wpkyc_settings"><table class="form-table">';
 		echo '<tr><th>' . self::x( 'سرویس‌دهنده', 'Provider' ) . '</th><td><select name="provider">';
@@ -205,7 +209,7 @@ final class Admin {
 			wp_die( self::x( 'دسترسی ندارید.', 'Forbidden' ), 403 );
 		}
 		$u = Settings::ui();
-		echo '<div class="wrap"><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'ظاهر', 'Appearance' ) . '</h1><p>' . self::x( 'رنگ، فونت و شکل فرم', 'Colors, font and shape of the' ) . ' <code>[kyc_form]</code></p>';
+		echo '<div class="wrap"' . self::dir() . '><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'ظاهر', 'Appearance' ) . '</h1><p>' . self::x( 'رنگ، فونت و شکل فرم', 'Colors, font and shape of the' ) . ' <code>[kyc_form]</code></p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'wpkyc_ui' );
 		echo '<input type="hidden" name="action" value="wpkyc_ui"><table class="form-table">';
@@ -230,7 +234,7 @@ final class Admin {
 		if ( ! current_user_can( self::CAP ) ) {
 			wp_die( self::x( 'دسترسی ندارید.', 'Forbidden' ), 403 );
 		}
-		echo '<div class="wrap"><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'گزارش دسترسی', 'Access log' ) . '</h1><table class="widefat striped"><thead><tr><th>' . self::x( 'زمان (UTC)', 'Time (UTC)' ) . '</th><th>' . self::x( 'ادمین', 'Admin' ) . '</th><th>' . self::x( 'اقدام', 'Action' ) . '</th><th>' . self::x( 'کاربر', 'User' ) . '</th><th>' . self::x( 'مرحله', 'Step' ) . '</th><th>' . self::x( 'آی‌پی', 'IP' ) . '</th></tr></thead><tbody>';
+		echo '<div class="wrap"' . self::dir() . '><h1>' . self::x( 'احراز هویت', 'KYC' ) . ' — ' . self::x( 'گزارش دسترسی', 'Access log' ) . '</h1><table class="widefat striped"><thead><tr><th>' . self::x( 'زمان (UTC)', 'Time (UTC)' ) . '</th><th>' . self::x( 'ادمین', 'Admin' ) . '</th><th>' . self::x( 'اقدام', 'Action' ) . '</th><th>' . self::x( 'کاربر', 'User' ) . '</th><th>' . self::x( 'مرحله', 'Step' ) . '</th><th>' . self::x( 'آی‌پی', 'IP' ) . '</th></tr></thead><tbody>';
 		foreach ( Audit::recent( 200 ) as $a ) {
 			$actor  = get_userdata( (int) $a->actor_id );
 			$target = $a->target_user ? get_userdata( (int) $a->target_user ) : null;
