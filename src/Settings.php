@@ -9,6 +9,7 @@ final class Settings {
 		return array(
 			'provider'       => 'manual',
 			'retention_days' => 90,
+				'language'       => 'fa',
 			'attempts_hour'  => 5,
 			'keys'           => array(),
 			'ui'             => self::ui_defaults(),
@@ -30,11 +31,11 @@ final class Settings {
 
 	public static function font_choices(): array {
 		return array(
-			'inherit' => 'Theme font (default)',
-			'system'  => 'System UI (Segoe UI / Tahoma)',
-			'serif'   => 'Serif',
-			'mono'    => 'Monospace',
-			'custom'  => 'Custom CSS font-family',
+			'inherit' => Lang::is_fa() ? 'فونت قالب سایت (پیش‌فرض)' : 'Theme font (default)',
+			'system'  => Lang::is_fa() ? 'فونت سیستم (Segoe UI / Tahoma)' : 'System UI (Segoe UI / Tahoma)',
+			'serif'   => Lang::is_fa() ? 'سریف' : 'Serif',
+			'mono'    => Lang::is_fa() ? 'تک‌فاصله' : 'Monospace',
+			'custom'  => Lang::is_fa() ? 'فونت دلخواه' : 'Custom CSS font-family',
 		);
 	}
 

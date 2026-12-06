@@ -17,7 +17,7 @@ final class MockProvider implements ProviderInterface {
 	}
 
 	public function label(): string {
-		return 'Mock (testing only)';
+		return \WPKYC\Lang::is_fa() ? 'آزمایشی (فقط برای تست)' : 'Mock (testing only)';
 	}
 
 	private function ok(): array {
@@ -32,15 +32,15 @@ final class MockProvider implements ProviderInterface {
 		if ( substr( $mobile, -4 ) === '1111' ) {
 			throw new \RuntimeException( 'mock: service down' );
 		}
-		return substr( $mobile, -4 ) === '0000' ? $this->no( 'Mobile does not belong to this national code.' ) : $this->ok();
+		return substr( $mobile, -4 ) === '0000' ? $this->no( \WPKYC\Lang::is_fa() ? 'شماره موبایل متعلق به این کد ملی نیست.' : 'Mobile does not belong to this national code.' ) : $this->ok();
 	}
 
 	public function lookupProfile( string $national_code, string $father_name, string $birth_date ): array {
-		return in_array( $father_name, array( 'رد', 'reject' ), true ) ? $this->no( 'Profile does not match.' ) : $this->ok();
+		return in_array( $father_name, array( 'رد', 'reject' ), true ) ? $this->no( \WPKYC\Lang::is_fa() ? 'مشخصات با هم مطابقت ندارد.' : 'Profile does not match.' ) : $this->ok();
 	}
 
 	public function verifyCardNational( string $national_code, string $card_number ): array {
-		return substr( $card_number, -4 ) === '0000' ? $this->no( 'Card does not belong to this national code.' ) : $this->ok();
+		return substr( $card_number, -4 ) === '0000' ? $this->no( \WPKYC\Lang::is_fa() ? 'کارت متعلق به این کد ملی نیست.' : 'Card does not belong to this national code.' ) : $this->ok();
 	}
 
 	public function matchFace( string $selfie_path, string $id_photo_path ): array {

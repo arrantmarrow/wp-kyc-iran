@@ -11,7 +11,7 @@ final class ManualProvider implements ProviderInterface {
 	}
 
 	public function label(): string {
-		return 'Manual review only';
+		return \WPKYC\Lang::is_fa() ? 'فقط بررسی دستی' : 'Manual review only';
 	}
 
 	private function review(): array {

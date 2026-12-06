@@ -61,8 +61,10 @@ final class Lang {
 		if ( null !== self::$force ) {
 			return 'fa' === self::$force;
 		}
-		$loc = function_exists( 'determine_locale' ) ? determine_locale() : 'fa_IR';
-		return 0 === strpos( (string) $loc, 'fa' );
+		// Persian is the default. Chosen in KYC > Settings; filter 'wpkyc_language' can override ('fa' or 'en').
+		$lang = function_exists( 'get_option' ) ? (string) ( Settings::all()['language'] ?? 'fa' ) : 'fa';
+		$lang = function_exists( 'apply_filters' ) ? apply_filters( 'wpkyc_language', $lang ) : $lang;
+		return 'en' !== $lang;
 	}
 
 	public static function t( string $key ): string {

@@ -25,7 +25,7 @@ final class Plugin {
 
 	public static function eraser( array $erasers ): array {
 		$erasers['wp-kyc-iran'] = array(
-			'eraser_friendly_name' => 'KYC data',
+			'eraser_friendly_name' => Lang::is_fa() ? 'اطلاعات احراز هویت' : 'KYC data',
 			'callback'             => function ( $email ) {
 				$u = get_user_by( 'email', $email );
 				if ( $u ) {

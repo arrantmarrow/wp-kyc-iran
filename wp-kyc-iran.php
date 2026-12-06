@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       WP KYC Iran
- * Description:       Multi-level identity verification (national code + mobile, bank card, ID card photo, selfie, video) with pluggable providers and admin review.
+ * Description:       احراز هویت چندسطحی (کد ملی و موبایل، کارت بانکی، عکس کارت ملی، سلفی، ویدیو) با سرویس‌دهنده‌ی قابل تعویض و بررسی مدیر. · Multi-level identity verification (national code + mobile, bank card, ID card photo, selfie, video) with pluggable providers and admin review.
  * Version:           0.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
