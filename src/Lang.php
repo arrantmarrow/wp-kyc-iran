@@ -80,6 +80,8 @@ final class Lang {
 			'err.already'          => array( 'این مرحله قبلاً تأیید شده است.', 'This step is already approved.' ),
 			'err.rate'             => array( 'تعداد تلاش بیش از حد مجاز است. بعداً دوباره امتحان کنید.', 'Too many attempts. Try again later.' ),
 			'err.file_missing'     => array( 'فایل ارسال نشده است.', 'A file is missing.' ),
+			'err.storage'          => array( 'ذخیره‌ی فایل انجام نشد. با مدیر سایت تماس بگیرید.', 'The file could not be stored. Contact the site administrator.' ),
+			'err.upload'          => array( 'ارسال انجام نشد؛ شاید حجم فایل از حد مجاز سرور بیشتر است. فایل کوچک‌تری انتخاب کنید.', 'Upload failed; the file may be larger than the server allows. Choose a smaller file.' ),
 			'err.file_type'        => array( 'نوع یا حجم فایل مجاز نیست.', 'File type or size is not allowed.' ),
 			'err.inactive'        => array( 'این مرحله فعال نیست.', 'This step is not enabled.' ),
 			'err.unknown_step'     => array( 'مرحله‌ی نامعتبر.', 'Unknown step.' ),

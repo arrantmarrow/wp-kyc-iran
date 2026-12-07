@@ -34,7 +34,7 @@
         }
       })
       .catch(function () {
-        msg.textContent = 'Network error';
+        msg.textContent = WPKYC.fail || 'Network error';
         btn.disabled = false;
       });
   });
@@ -107,6 +107,14 @@
     var text = drop.querySelector('.wpkyc-drop-text');
     var prev = drop.querySelector('.wpkyc-drop-prev');
     var f = input.files && input.files[0];
+    var max = drop.getAttribute('data-kind') === 'video' ? 25 * 1048576 : 8 * 1048576;
+    if (f && f.size > max) { // too big: say so now instead of failing after a long upload
+      input.value = '';
+      drop.classList.remove('has-file');
+      text.textContent = WPKYC.big || 'File too large';
+      if (prev) prev.hidden = true;
+      return;
+    }
     drop.classList.toggle('has-file', !!f);
     if (!f) return;
     text.textContent = f.name;

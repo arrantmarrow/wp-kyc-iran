@@ -78,6 +78,20 @@ final class Service {
 		return (string) Validators::mobile( $raw );
 	}
 
+	/** After the admin edits the levels: refresh every user's stored level (no SMS for these changes). */
+	public static function recompute_all(): void {
+		global $wpdb;
+		$ids = $wpdb->get_col( 'SELECT DISTINCT user_id FROM ' . Db::t( 'steps' ) );
+		Notify::$mute = true;
+		try {
+			foreach ( (array) $ids as $id ) {
+				self::recompute( (int) $id );
+			}
+		} finally {
+			Notify::$mute = false;
+		}
+	}
+
 	public static function recompute( int $user_id ): int {
 		$approved = array();
 		foreach ( self::rows( $user_id ) as $code => $r ) {
@@ -204,7 +218,9 @@ $mo = self::account_mobile( $user_id ) ?: Validators::mobile( $input['mobile'] ?
 				return new \WP_Error( 'rate', Lang::t( 'err.rate' ), array( 'status' => 429 ) );
 			}
 			foreach ( $def['files'] as $field => $kind ) {
-				Storage::save( $user_id, $step, $field, $files[ $field ]['tmp_name'], $mimes[ $field ] );
+				if ( ! Storage::save( $user_id, $step, $field, $files[ $field ]['tmp_name'], $mimes[ $field ] ) ) {
+					return new \WP_Error( 'storage', Lang::t( 'err.storage' ), array( 'status' => 500 ) );
+				}
 			}
 		}
 

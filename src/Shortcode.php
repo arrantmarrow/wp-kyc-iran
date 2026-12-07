@@ -122,6 +122,8 @@ final class Shortcode {
 				'rest'  => esc_url_raw( rest_url( 'wpkyc/v1/' ) ),
 				'nonce' => wp_create_nonce( 'wp_rest' ),
 				'sent'  => Lang::t( 'ui.code_sent' ),
+				'fail'  => Lang::t( 'err.upload' ),
+				'big'   => Lang::t( 'err.file_type' ),
 			)
 		);
 

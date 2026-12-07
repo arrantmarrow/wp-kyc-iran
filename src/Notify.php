@@ -12,6 +12,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Notify {
 
+	/** True while levels are recalculated in bulk: no SMS then. */
+	public static $mute = false;
+
 	public static function init(): void {
 		add_action( 'wpkyc_step_changed', array( __CLASS__, 'step_changed' ), 10, 4 );
 		add_action( 'wpkyc_level_changed', array( __CLASS__, 'level_changed' ), 10, 3 );
@@ -69,7 +72,7 @@ final class Notify {
 	}
 
 	public static function level_changed( int $user_id, int $new, int $old ): void {
-		if ( ! Sms::enabled() || $new <= $old ) {
+		if ( self::$mute || ! Sms::enabled() || $new <= $old ) {
 			return;
 		}
 		$vars = self::vars( $user_id, $new );

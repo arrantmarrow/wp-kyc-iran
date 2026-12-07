@@ -19,7 +19,14 @@ final class Sms {
 
 	/** The wp-config constant wins over the stored value, so the key can stay out of the database. */
 	public static function api_key(): string {
-		return defined( 'WPKYC_SMS_KEY' ) ? (string) WPKYC_SMS_KEY : (string) Settings::get( 'sms_api_key' );
+		if ( defined( 'WPKYC_SMS_KEY' ) ) {
+		return (string) WPKYC_SMS_KEY;
+	}
+	$v = (string) Settings::get( 'sms_api_key' );
+	if ( 0 === strpos( $v, 'enc:' ) ) { // stored encrypted
+		return (string) Crypto::decrypt_text( substr( $v, 4 ) );
+	}
+	return $v;
 	}
 
 	public static function send( string $mobile, string $text ): bool {

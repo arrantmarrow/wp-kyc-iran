@@ -190,7 +190,10 @@ final class Admin {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'wpkyc_levels' );
 		echo '<input type="hidden" name="action" value="wpkyc_levels"><table class="widefat striped"><thead><tr><th>' . self::x( 'شماره', 'ID' ) . '</th><th>' . self::x( 'نام', 'Name' ) . '</th><th>' . self::x( 'مراحل', 'Steps' ) . '</th></tr></thead><tbody>';
-		$levels[] = array( 'id' => count( $levels ) + 1, 'name' => '', 'steps' => array() );
+		$next     = $levels ? max( array_map( function ( $l ) {
+				return (int) $l['id'];
+			}, $levels ) ) + 1 : 1;
+		$levels[] = array( 'id' => $next, 'name' => '', 'steps' => array() );
 		foreach ( $levels as $i => $lv ) {
 			echo '<tr><td><input type="number" min="1" name="levels[' . (int) $i . '][id]" value="' . (int) $lv['id'] . '" style="width:70px"></td>';
 			echo '<td><input type="text" name="levels[' . (int) $i . '][name]" value="' . esc_attr( $lv['name'] ) . '"></td><td>';
@@ -382,6 +385,7 @@ final class Admin {
 		$lv = Steps::sanitize_levels( $in );
 		if ( $lv ) {
 			update_option( 'wpkyc_levels', $lv );
+			Service::recompute_all();
 		}
 		self::back( 'wpkyc-levels' );
 	}
@@ -397,7 +401,7 @@ final class Admin {
 				array(
 					'provider'       => in_array( $p, $ids, true ) ? $p : 'manual',
 					'retention_days' => max( 0, (int) ( $_POST['retention_days'] ?? 90 ) ),
-					'attempts_hour'  => max( 1, (int) ( $_POST['attempts_hour'] ?? 5 ) ),
+					'attempts_hour'  => max( 1, (int) ( $_POST['attempts_hour'] ?? 20 ) ),
 						'language'       => 'en' === ( $_POST['language'] ?? 'fa' ) ? 'en' : 'fa',
 						'checkout_min_level' => max( 0, (int) ( $_POST['checkout_min_level'] ?? 0 ) ),
 						'kyc_page_id'    => max( 0, (int) ( $_POST['kyc_page_id'] ?? 0 ) ),
@@ -421,7 +425,8 @@ final class Admin {
 		);
 		$key = trim( (string) wp_unslash( $_POST['sms_api_key'] ?? '' ) );
 		if ( '' !== $key ) { // blank keeps the stored key
-			$new['sms_api_key'] = preg_replace( '/[^0-9A-Za-z+\/=_\-]/', '', $key );
+			$clean = preg_replace( '/[^0-9A-Za-z+\/=_\-]/', '', $key );
+			$new['sms_api_key'] = 'enc:' . Crypto::encrypt_text( $clean ); // never kept as plain text in the database
 		}
 		$in  = isset( $_POST['sms_tpl'] ) ? (array) wp_unslash( $_POST['sms_tpl'] ) : array();
 		$tpl = array();

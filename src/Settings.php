@@ -20,7 +20,7 @@ final class Settings {
 				'sms_admin_mobiles' => '',
 				'checkout_min_level' => 0,
 				'kyc_page_id'     => 0,
-			'attempts_hour'  => 5,
+			'attempts_hour'  => 20,
 			'keys'           => array(),
 			'ui'             => self::ui_defaults(),
 		);

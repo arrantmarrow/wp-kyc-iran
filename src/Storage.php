@@ -63,8 +63,13 @@ final class Storage {
 		self::delete_field( $user_id, $step, $field );
 
 		$plain = file_get_contents( $tmp );
-		$name  = bin2hex( random_bytes( 16 ) ) . '.bin';
-		file_put_contents( self::dir() . '/' . $name, Crypto::encrypt( $plain ) );
+		if ( false === $plain ) {
+			return 0;
+		}
+		$name = bin2hex( random_bytes( 16 ) ) . '.bin';
+		if ( false === file_put_contents( self::dir() . '/' . $name, Crypto::encrypt( $plain ) ) ) {
+			return 0; // disk full or folder not writable: nothing was stored
+		}
 
 		$wpdb->insert(
 			Db::t( 'files' ),
